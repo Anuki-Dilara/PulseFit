@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/navigation/main_navigation.dart';
 import 'app/theme/theme.dart';
 
 void main() {
@@ -15,8 +16,7 @@ class PulseFitApp extends StatelessWidget {
       title: 'PulseFit',
       debugShowCheckedModeBanner: false,
       theme: PulseFitTheme.lightTheme,
-
-      home: const Scaffold(body: Center(child: Text('PulseFit'))),
+      home: const MainNavigation(),
     );
   }
 }
