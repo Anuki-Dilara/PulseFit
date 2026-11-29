@@ -1,0 +1,291 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/theme/colors.dart';
+
+class DashboardView extends StatelessWidget {
+  const DashboardView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        _buildHeader(),
+
+        const SizedBox(height: 28),
+
+        _buildGreeting(context),
+
+        const SizedBox(height: 22),
+
+        _buildWelcomeCard(),
+
+        const SizedBox(height: 28),
+
+        _buildSectionTitle('Today\'s Activity'),
+
+        const SizedBox(height: 12),
+
+        _buildActivityEmptyState(),
+
+        const SizedBox(height: 28),
+
+        _buildSectionTitle('Your Fitness Journey'),
+
+        const SizedBox(height: 12),
+
+        _buildFeatureCards(context),
+
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+
+  // PulseFit branding at the top of the dashboard.
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: PulseFitColors.secondary,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: const Icon(
+            Icons.monitor_heart_rounded,
+            color: Colors.white,
+            size: 27,
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'PulseFit',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: PulseFitColors.primary,
+              ),
+            ),
+            Text(
+              'PERSONAL FITNESS TRACKER',
+              style: TextStyle(
+                fontSize: 9,
+                letterSpacing: 1,
+                color: PulseFitColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGreeting(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Welcome to PulseFit!',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+            color: PulseFitColors.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 6),
+
+        Text(
+          'Ready to make today count?',
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: PulseFitColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWelcomeCard() {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [PulseFitColors.primary, Color(0xFF28566A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'YOUR FITNESS JOURNEY',
+            style: TextStyle(
+              color: Color(0xFF8DE8C9),
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          const Text(
+            'Small steps.\nStronger habits.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              height: 1.3,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          const Text(
+            'Build a healthier routine, one workout at a time.',
+            style: TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+
+          const SizedBox(height: 18),
+
+          const Align(
+            alignment: Alignment.centerRight,
+            child: Icon(
+              Icons.monitor_heart_outlined,
+              color: Color(0xFF8DE8C9),
+              size: 55,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: PulseFitColors.primary,
+      ),
+    );
+  }
+
+  Widget _buildActivityEmptyState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.directions_run_outlined,
+            size: 38,
+            color: PulseFitColors.secondary,
+          ),
+
+          SizedBox(height: 12),
+
+          Text(
+            'No activity recorded yet',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: PulseFitColors.primary,
+            ),
+          ),
+
+          SizedBox(height: 6),
+
+          Text(
+            'Complete your first workout to start tracking your progress.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.5,
+              color: PulseFitColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeatureCards(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildFeatureCard(
+            icon: Icons.fitness_center,
+            title: 'Workouts',
+            description: 'Explore exercise routines',
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        Expanded(
+          child: _buildFeatureCard(
+            icon: Icons.flag_outlined,
+            title: 'Fitness Goals',
+            description: 'Set personal targets',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFeatureCard({
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 26, color: PulseFitColors.secondary),
+
+          const SizedBox(height: 12),
+
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: PulseFitColors.primary,
+            ),
+          ),
+
+          const SizedBox(height: 5),
+
+          Text(
+            description,
+            style: const TextStyle(
+              fontSize: 11,
+              height: 1.4,
+              color: PulseFitColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

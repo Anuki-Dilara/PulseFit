@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/colors.dart';
+import '../../features/dashboard/views/dashboard_view.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -13,11 +14,7 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
 
   static const List<Widget> _pages = [
-    _NavigationPlaceholder(
-      title: 'PulseFit',
-      description: 'Your fitness journey starts here.',
-      icon: Icons.monitor_heart_outlined,
-    ),
+    DashboardView(),
     _NavigationPlaceholder(
       title: 'Workouts',
       description: 'Explore and manage your workout routines.',
