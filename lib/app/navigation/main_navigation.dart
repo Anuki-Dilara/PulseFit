@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/colors.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
+import '../../features/workouts/views/workout_library_view.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -15,11 +16,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   static const List<Widget> _pages = [
     DashboardView(),
-    _NavigationPlaceholder(
-      title: 'Workouts',
-      description: 'Explore and manage your workout routines.',
-      icon: Icons.fitness_center,
-    ),
+    WorkoutLibraryView(),
     _NavigationPlaceholder(
       title: 'Activity',
       description: 'Track your daily fitness activities.',
