@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
-
 class WorkoutViewModel extends ChangeNotifier {
-  WorkoutViewModel({required WorkoutRepository repository})
-    : _repository = repository;
+  WorkoutViewModel(this._repository);
+
   final WorkoutRepository _repository;
   List<Workout> _workouts = [];
   String _searchQuery = '';
