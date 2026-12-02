@@ -1,4 +1,5 @@
 import '../models/workout.dart';
+import '../models/workout_exercise.dart';
 
 class WorkoutRepository {
   final List<Workout> _workouts = const [
@@ -10,6 +11,40 @@ class WorkoutRepository {
       durationMinutes: 15,
       difficulty: WorkoutDifficulty.beginner,
       equipment: [],
+      exercises: [
+        WorkoutExercise(
+          id: 'exercise_001',
+          name: 'Bodyweight Squats',
+          description: 'Stand with your feet shoulder-width apart, bend your knees and hips, then return to standing.',
+          sets: 2,
+          repetitions: 10,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_002',
+          name: 'Wall Push-ups',
+          description: 'Stand facing a wall, place your hands against it and gently bend and straighten your elbows.',
+          sets: 2,
+          repetitions: 8,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_003',
+          name: 'Glute Bridges',
+          description: 'Lie on your back with your knees bent and lift your hips before slowly lowering them.',
+          sets: 2,
+          repetitions: 12,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_004',
+          name: 'Bird-Dog',
+          description: 'Start on your hands and knees, then extend the opposite arm and leg.',
+          sets: 2,
+          repetitions: 8,
+          restSeconds: 30,
+        ),
+      ],
     ),
     Workout(
       id: 'workout_002',
