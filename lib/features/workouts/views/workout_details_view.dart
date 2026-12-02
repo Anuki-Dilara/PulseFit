@@ -1,0 +1,248 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/theme/colors.dart';
+import '../models/workout.dart';
+
+class WorkoutDetailsView extends StatelessWidget {
+  final Workout workout;
+  const WorkoutDetailsView({super.key, required this.workout});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Workout Details')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          _buildWorkoutBanner(),
+
+          const SizedBox(height: 24),
+
+          _buildWorkoutInformation(),
+
+          const SizedBox(height: 24),
+
+          _buildDescription(),
+
+          const SizedBox(height: 24),
+
+          _buildEquipmentSection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkoutBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: PulseFitColors.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.fitness_center, color: Color(0xFF8DE8C9), size: 42),
+
+          const SizedBox(height: 20),
+
+          Text(
+            workout.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          Text(
+            workout.category.label,
+            style: const TextStyle(
+              color: Color(0xFF8DE8C9),
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWorkoutInformation() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Workout Information',
+          style: TextStyle(
+            color: PulseFitColors.primary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        Row(
+          children: [
+            Expanded(
+              child: _buildInformationCard(
+                icon: Icons.timer_outlined,
+                label: 'Duration',
+                value: workout.durationLabel,
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            Expanded(
+              child: _buildInformationCard(
+                icon: Icons.signal_cellular_alt,
+                label: 'Difficulty',
+                value: workout.difficulty.label,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInformationCard({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: PulseFitColors.secondary, size: 25),
+
+          const SizedBox(height: 12),
+
+          Text(
+            label,
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+
+          const SizedBox(height: 5),
+
+          Text(
+            value,
+            style: const TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescription() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'About This Workout',
+          style: TextStyle(
+            color: PulseFitColors.primary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: PulseFitColors.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: PulseFitColors.border),
+          ),
+          child: Text(
+            workout.description,
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEquipmentSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Required Equipment',
+          style: TextStyle(
+            color: PulseFitColors.primary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: PulseFitColors.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: PulseFitColors.border),
+          ),
+          child: workout.equipment.isEmpty
+              ? const Row(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      color: PulseFitColors.secondary,
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'No equipment required.',
+                        style: TextStyle(
+                          color: PulseFitColors.textSecondary,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: workout.equipment.map((item) {
+                    return Chip(
+                      avatar: const Icon(Icons.fitness_center, size: 16),
+                      label: Text(item),
+                    );
+                  }).toList(),
+                ),
+        ),
+      ],
+    );
+  }
+}
