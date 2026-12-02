@@ -46,15 +46,51 @@ class WorkoutRepository {
         ),
       ],
     ),
+
     Workout(
       id: 'workout_002',
       name: 'Cardio Starter',
-      description: 'A simple cardio routine to get your body moving.',
+      description: 'A beginner-friendly cardio routine to improve movement and cardiovascular fitness.',
       category: WorkoutCategory.cardio,
       durationMinutes: 20,
       difficulty: WorkoutDifficulty.beginner,
       equipment: [],
+      exercises: [
+        WorkoutExercise(
+          id: 'exercise_005',
+          name: 'March in Place',
+          description: 'Stand upright and march gently on the spot, lifting your knees alternately.',
+          sets: 2,
+          durationSeconds: 60,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_006',
+          name: 'Step Touch',
+          description: 'Step to one side and bring the other foot towards it. Repeat in the opposite direction.',
+          sets: 2,
+          durationSeconds: 60,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_007',
+          name: 'Standing Knee Raises',
+          description: 'Stand upright and lift one knee towards your waist, then alternate legs.',
+          sets: 2,
+          durationSeconds: 45,
+          restSeconds: 30,
+        ),
+        WorkoutExercise(
+          id: 'exercise_008',
+          name: 'Low-Impact Jacks',
+          description: 'Step one foot out at a time while raising your arms, then return to the starting position.',
+          sets: 2,
+          durationSeconds: 45,
+          restSeconds: 30,
+        ),
+      ],
     ),
+
     Workout(
       id: 'workout_003',
       name: 'Upper Body Strength',
