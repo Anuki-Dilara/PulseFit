@@ -6,7 +6,6 @@ import '../models/workout.dart';
 class WorkoutDetailsView extends StatelessWidget {
   final Workout workout;
   const WorkoutDetailsView({super.key, required this.workout});
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -15,18 +14,14 @@ class WorkoutDetailsView extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         children: [
           _buildWorkoutBanner(),
-
           const SizedBox(height: 24),
-
           _buildWorkoutInformation(),
-
           const SizedBox(height: 24),
-
           _buildDescription(),
-
           const SizedBox(height: 24),
-
           _buildEquipmentSection(),
+          const SizedBox(height: 24),
+          _buildExercisesSection(),
         ],
       ),
     );
@@ -83,9 +78,7 @@ class WorkoutDetailsView extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 14),
-
         Row(
           children: [
             Expanded(
@@ -95,9 +88,7 @@ class WorkoutDetailsView extends StatelessWidget {
                 value: workout.durationLabel,
               ),
             ),
-
             const SizedBox(width: 10),
-
             Expanded(
               child: _buildInformationCard(
                 icon: Icons.signal_cellular_alt,
@@ -127,9 +118,7 @@ class WorkoutDetailsView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: PulseFitColors.secondary, size: 25),
-
           const SizedBox(height: 12),
-
           Text(
             label,
             style: const TextStyle(
@@ -137,9 +126,7 @@ class WorkoutDetailsView extends StatelessWidget {
               fontSize: 12,
             ),
           ),
-
           const SizedBox(height: 5),
-
           Text(
             value,
             style: const TextStyle(
@@ -165,9 +152,7 @@ class WorkoutDetailsView extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 12),
-
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
@@ -201,9 +186,7 @@ class WorkoutDetailsView extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 12),
-
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
@@ -243,6 +226,112 @@ class WorkoutDetailsView extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _buildExercisesSection() {
+    if (workout.exercises.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Exercises (${workout.exercises.length})',
+          style: const TextStyle(
+            color: PulseFitColors.primary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...workout.exercises.asMap().entries.map((entry) {
+          final index = entry.key + 1;
+          final exercise = entry.value;
+          return Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: PulseFitColors.surface,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: PulseFitColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: PulseFitColors.secondary.withValues(
+                        alpha: 0.15,
+                      ),
+                      child: Text(
+                        '$index',
+                        style: const TextStyle(
+                          color: PulseFitColors.secondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        exercise.name,
+                        style: const TextStyle(
+                          color: PulseFitColors.primary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  exercise.description,
+                  style: const TextStyle(
+                    color: PulseFitColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _buildExerciseTag(Icons.repeat, exercise.targetLabel),
+                    _buildExerciseTag(Icons.timer_outlined, exercise.restLabel),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildExerciseTag(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: PulseFitColors.background,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: PulseFitColors.secondary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(color: PulseFitColors.primary, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 }
