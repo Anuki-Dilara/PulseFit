@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'workout_details_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/workout_view_model.dart';
@@ -211,77 +212,87 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
         borderRadius: BorderRadius.circular(17),
         side: const BorderSide(color: PulseFitColors.border),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 43,
-                  height: 43,
-                  decoration: BoxDecoration(
-                    color: PulseFitColors.secondary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.fitness_center,
-                    color: PulseFitColors.secondary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    workout.name,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: PulseFitColors.primary,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(17),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => WorkoutDetailsView(workout: workout),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 43,
+                    height: 43,
+                    decoration: BoxDecoration(
+                      color: PulseFitColors.secondary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.fitness_center,
+                      color: PulseFitColors.secondary,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              workout.description,
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.4,
-                color: PulseFitColors.textSecondary,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      workout.name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: PulseFitColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildInformationTag(
-                  Icons.category_outlined,
-                  workout.category.label,
+              const SizedBox(height: 12),
+              Text(
+                workout.description,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: PulseFitColors.textSecondary,
                 ),
-                _buildInformationTag(
-                  Icons.timer_outlined,
-                  workout.durationLabel,
-                ),
-                _buildInformationTag(
-                  Icons.signal_cellular_alt,
-                  workout.difficulty.label,
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              workout.equipment.isEmpty
-                  ? 'Equipment: No equipment'
-                  : 'Equipment: ${workout.equipment.join(', ')}',
-              style: const TextStyle(
-                fontSize: 12,
-                color: PulseFitColors.textSecondary,
               ),
-            ),
-          ],
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildInformationTag(
+                    Icons.category_outlined,
+                    workout.category.label,
+                  ),
+                  _buildInformationTag(
+                    Icons.timer_outlined,
+                    workout.durationLabel,
+                  ),
+                  _buildInformationTag(
+                    Icons.signal_cellular_alt,
+                    workout.difficulty.label,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                workout.equipment.isEmpty
+                    ? 'Equipment: No equipment'
+                    : 'Equipment: ${workout.equipment.join(', ')}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: PulseFitColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
