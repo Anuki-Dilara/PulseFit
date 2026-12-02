@@ -1,3 +1,5 @@
+import 'workout_exercise.dart';
+
 enum WorkoutCategory {
   cardio('Cardio'),
   strength('Strength'),
@@ -28,6 +30,7 @@ class Workout {
     required this.durationMinutes,
     required this.difficulty,
     required this.equipment,
+    this.exercises = const [],
   });
 
   final String id;
@@ -37,6 +40,7 @@ class Workout {
   final int durationMinutes;
   final WorkoutDifficulty difficulty;
   final List<String> equipment;
+  final List<WorkoutExercise> exercises;
 
   String get durationLabel => '$durationMinutes min';
 }
