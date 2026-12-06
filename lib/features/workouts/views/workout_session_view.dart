@@ -1,11 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
+import '../models/workout_exercise.dart';
 
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
-
   const WorkoutSessionView({super.key, required this.workout});
   @override
   State<WorkoutSessionView> createState() => _WorkoutSessionViewState();
@@ -13,26 +15,166 @@ class WorkoutSessionView extends StatefulWidget {
 
 class _WorkoutSessionViewState extends State<WorkoutSessionView> {
   int _currentExerciseIndex = 0;
+  int _currentSet = 1;
+  int? _remainingSeconds;
+  bool _isPaused = false;
+  bool _isResting = false;
+  bool _isExerciseCompleted = false;
   bool _isCompleted = false;
+  Timer? _countdownTimer;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.workout.exercises.isNotEmpty) {
+      final firstExercise = widget.workout.exercises.first;
+      _remainingSeconds = firstExercise.durationSeconds;
+      if (_remainingSeconds != null) {
+        _startCountdown();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final remaining = _remainingSeconds ?? 0;
+      if (remaining <= 1) {
+        timer.cancel();
+        _countdownTimer = null;
+
+        if (_isResting) {
+          _startNextSet();
+        } else {
+          _completeCurrentSet();
+        }
+        return;
+      }
+      setState(() {
+        _remainingSeconds = remaining - 1;
+      });
+    });
+  }
+
+  void _pauseCountdown() {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    setState(() {
+      _isPaused = true;
+    });
+  }
+
+  void _resumeCountdown() {
+    if (_remainingSeconds == null || _remainingSeconds! <= 0) {
+      return;
+    }
+    setState(() {
+      _isPaused = false;
+    });
+
+    _startCountdown();
+  }
+
+  void _completeCurrentSet() {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    final exercise = widget.workout.exercises[_currentExerciseIndex];
+    if (_currentSet >= exercise.sets) {
+      _markExerciseCompleted();
+      return;
+    }
+    if (exercise.restSeconds > 0) {
+      setState(() {
+        _isResting = true;
+        _isPaused = false;
+        _remainingSeconds = exercise.restSeconds;
+      });
+      _startCountdown();
+    } else {
+      _startNextSet();
+    }
+  }
+
+  void _startNextSet() {
+    setState(() {
+      _currentSet++;
+      _isResting = false;
+      _isPaused = false;
+      _remainingSeconds =
+          widget.workout.exercises[_currentExerciseIndex].durationSeconds;
+    });
+    if (_remainingSeconds != null) {
+      _startCountdown();
+    }
+  }
+
+  void _markExerciseCompleted() {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    setState(() {
+      _isExerciseCompleted = true;
+      _isResting = false;
+      _isPaused = false;
+      _remainingSeconds = null;
+    });
+  }
+
+  void _resetCurrentExercise() {
+    _currentSet = 1;
+    _isPaused = false;
+    _isResting = false;
+    _isExerciseCompleted = false;
+    _remainingSeconds =
+        widget.workout.exercises[_currentExerciseIndex].durationSeconds;
+  }
 
   void _moveToNextExercise() {
-    if (_currentExerciseIndex < widget.workout.exercises.length - 1) {
-      setState(() {
-        _currentExerciseIndex++;
-      });
-    } else {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    if (_currentExerciseIndex >= widget.workout.exercises.length - 1) {
       setState(() {
         _isCompleted = true;
       });
+      return;
+    }
+    setState(() {
+      _currentExerciseIndex++;
+      _resetCurrentExercise();
+    });
+    if (_remainingSeconds != null) {
+      _startCountdown();
     }
   }
 
   void _moveToPreviousExercise() {
-    if (_currentExerciseIndex > 0) {
-      setState(() {
-        _currentExerciseIndex--;
-      });
+    if (_currentExerciseIndex <= 0) {
+      return;
     }
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    setState(() {
+      _currentExerciseIndex--;
+      _resetCurrentExercise();
+    });
+    if (_remainingSeconds != null) {
+      _startCountdown();
+    }
+  }
+
+  String _formatTime(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${remainingSeconds.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -52,8 +194,8 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
     final exercise = exercises[_currentExerciseIndex];
     final progress = (_currentExerciseIndex + 1) / exercises.length;
     final target = exercise.repetitions != null
-        ? '${exercise.sets} sets × ${exercise.repetitions} reps'
-        : '${exercise.sets} sets × ${exercise.durationSeconds} seconds';
+        ? '${exercise.sets} sets x ${exercise.repetitions} reps'
+        : '${exercise.sets} sets x ${exercise.durationSeconds} seconds';
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -94,80 +236,175 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
           color: PulseFitColors.secondary,
         ),
         const SizedBox(height: 32),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: PulseFitColors.primary,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(
-                Icons.fitness_center,
-                color: Color(0xFF8DE8C9),
-                size: 40,
-              ),
-              const SizedBox(height: 22),
-              Text(
-                exercise.name,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 23,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                exercise.description,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                  height: 1.6,
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildExerciseCard(exercise),
         const SizedBox(height: 24),
         _buildSessionInformation(Icons.repeat, 'Exercise Target', target),
+        const SizedBox(height: 12),
+        _buildSessionInformation(
+          Icons.format_list_numbered,
+          'Current Set',
+          'Set $_currentSet of ${exercise.sets}',
+        ),
         const SizedBox(height: 12),
         _buildSessionInformation(
           Icons.timer_outlined,
           'Rest Period',
           exercise.restLabel,
         ),
+        if (_isResting ||
+            (exercise.durationSeconds != null && !_isExerciseCompleted)) ...[
+          const SizedBox(height: 24),
+          _buildTimerCard(),
+        ],
+        if (_isExerciseCompleted) ...[
+          const SizedBox(height: 24),
+          _buildExerciseCompletedMessage(),
+        ],
         const SizedBox(height: 32),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _currentExerciseIndex == 0
-                    ? null
-                    : _moveToPreviousExercise,
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Previous'),
+        _buildSessionButtons(),
+      ],
+    );
+  }
+
+  Widget _buildExerciseCard(WorkoutExercise exercise) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: PulseFitColors.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.fitness_center, color: Color(0xFF8DE8C9), size: 40),
+          const SizedBox(height: 22),
+          Text(
+            exercise.name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            exercise.description,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimerCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            _isResting ? 'Rest Countdown' : 'Exercise Countdown',
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _formatTime(_remainingSeconds ?? 0),
+            style: const TextStyle(
+              color: PulseFitColors.secondary,
+              fontSize: 42,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _isPaused ? 'Timer paused' : 'Timer running',
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExerciseCompletedMessage() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: PulseFitColors.secondary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.check_circle, color: PulseFitColors.secondary),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Exercise completed! You can continue to the next exercise.',
+              style: TextStyle(
+                color: PulseFitColors.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: _moveToNextExercise,
-                icon: Icon(
-                  _currentExerciseIndex == exercises.length - 1
-                      ? Icons.check
-                      : Icons.arrow_forward,
-                ),
-                label: Text(
-                  _currentExerciseIndex == exercises.length - 1
-                      ? 'Complete'
-                      : 'Next Exercise',
-                ),
-              ),
-            ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSessionButtons() {
+    final exercise = widget.workout.exercises[_currentExerciseIndex];
+    Widget primaryButton;
+    if (_isExerciseCompleted) {
+      final isLastExercise =
+          _currentExerciseIndex == widget.workout.exercises.length - 1;
+      primaryButton = FilledButton.icon(
+        onPressed: _moveToNextExercise,
+        icon: Icon(isLastExercise ? Icons.check : Icons.arrow_forward),
+        label: Text(isLastExercise ? 'Complete Workout' : 'Next Exercise'),
+      );
+    } else if (_isResting || exercise.durationSeconds != null) {
+      primaryButton = FilledButton.icon(
+        onPressed: _isPaused ? _resumeCountdown : _pauseCountdown,
+        icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause),
+        label: Text(_isPaused ? 'Resume' : 'Pause'),
+      );
+    } else {
+      primaryButton = FilledButton.icon(
+        onPressed: _completeCurrentSet,
+        icon: const Icon(Icons.check),
+        label: const Text('Complete Set'),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: _currentExerciseIndex == 0
+                ? null
+                : _moveToPreviousExercise,
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Previous'),
+          ),
         ),
+        const SizedBox(width: 12),
+        Expanded(child: primaryButton),
       ],
     );
   }
