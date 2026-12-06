@@ -90,16 +90,50 @@ class WorkoutRepository {
         ),
       ],
     ),
-
     Workout(
       id: 'workout_003',
       name: 'Upper Body Strength',
-      description: 'Exercises designed to train the upper body.',
+      description: 'A beginner-friendly upper body workout using dumbbells to develop strength and control.',
       category: WorkoutCategory.strength,
       durationMinutes: 25,
       difficulty: WorkoutDifficulty.intermediate,
       equipment: ['Dumbbells'],
+      exercises: [
+        WorkoutExercise(
+          id: 'exercise_009',
+          name: 'Dumbbell Bicep Curls',
+          description: 'Stand upright holding dumbbells with your palms facing forward. Bend your elbows to lift the weights, then lower them slowly.',
+          sets: 2,
+          repetitions: 10,
+          restSeconds: 45,
+        ),
+        WorkoutExercise(
+          id: 'exercise_010',
+          name: 'Dumbbell Shoulder Press',
+          description: 'Hold dumbbells at shoulder height and press them upwards with control, then slowly return to the starting position.',
+          sets: 2,
+          repetitions: 10,
+          restSeconds: 45,
+        ),
+        WorkoutExercise(
+          id: 'exercise_011',
+          name: 'Bent-Over Dumbbell Rows',
+          description: 'Hinge forward at your hips with a straight back. Pull the dumbbells towards your waist, then lower them slowly.',
+          sets: 2,
+          repetitions: 10,
+          restSeconds: 45,
+        ),
+        WorkoutExercise(
+          id: 'exercise_012',
+          name: 'Dumbbell Floor Press',
+          description: 'Lie on your back with your knees bent. Hold dumbbells above your chest, lower them towards the floor and press upwards.',
+          sets: 2,
+          repetitions: 10,
+          restSeconds: 45,
+        ),
+      ],
     ),
+
     Workout(
       id: 'workout_004',
       name: 'Morning Flexibility',

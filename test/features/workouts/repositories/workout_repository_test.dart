@@ -58,5 +58,27 @@ void main() {
       expect(cardioWorkout.exercises.first.repetitions, isNull);
       expect(cardioWorkout.exercises.first.restSeconds, 30);
     });
+    test('returns exercises for Upper Body Strength', () async {
+      final workouts = await workoutRepository.getWorkouts();
+
+      final strengthWorkout = workouts.firstWhere(
+        (workout) => workout.id == 'workout_003',
+      );
+      expect(strengthWorkout.exercises.length, 4);
+      expect(strengthWorkout.category, WorkoutCategory.strength);
+      expect(
+        strengthWorkout.exercises.map((exercise) => exercise.name).toList(),
+        [
+          'Dumbbell Bicep Curls',
+          'Dumbbell Shoulder Press',
+          'Bent-Over Dumbbell Rows',
+          'Dumbbell Floor Press',
+        ],
+      );
+      expect(strengthWorkout.exercises.first.sets, 2);
+      expect(strengthWorkout.exercises.first.repetitions, 10);
+      expect(strengthWorkout.exercises.first.durationSeconds, isNull);
+      expect(strengthWorkout.exercises.first.restSeconds, 45);
+    });
   });
 }
