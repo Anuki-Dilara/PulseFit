@@ -133,15 +133,48 @@ class WorkoutRepository {
         ),
       ],
     ),
-
     Workout(
       id: 'workout_004',
       name: 'Morning Flexibility',
-      description: 'Gentle stretching exercises for everyday movement.',
+      description: 'A gentle stretching routine to improve flexibility and support comfortable everyday movement.',
       category: WorkoutCategory.flexibility,
       durationMinutes: 10,
       difficulty: WorkoutDifficulty.beginner,
       equipment: ['Yoga mat'],
+      exercises: [
+        WorkoutExercise(
+          id: 'exercise_013',
+          name: 'Cat-Cow Stretch',
+          description: 'Start on your hands and knees. Gently round your back upwards, then slowly lower your abdomen and lift your chest.',
+          sets: 2,
+          durationSeconds: 45,
+          restSeconds: 20,
+        ),
+        WorkoutExercise(
+          id: 'exercise_014',
+          name: "Child's Pose",
+          description: 'Kneel on your mat, sit back towards your heels and gently extend your arms forward while relaxing your upper body.',
+          sets: 2,
+          durationSeconds: 45,
+          restSeconds: 20,
+        ),
+        WorkoutExercise(
+          id: 'exercise_015',
+          name: 'Standing Hamstring Stretch',
+          description: 'Place one heel slightly forward, keep your back straight and gently hinge at your hips. Alternate sides.',
+          sets: 2,
+          durationSeconds: 30,
+          restSeconds: 20,
+        ),
+        WorkoutExercise(
+          id: 'exercise_016',
+          name: 'Standing Side Stretch',
+          description: 'Stand upright, raise one arm overhead and gently lean to the opposite side. Alternate sides.',
+          sets: 2,
+          durationSeconds: 30,
+          restSeconds: 20,
+        ),
+      ],
     ),
   ];
   Future<List<Workout>> getWorkouts() async {

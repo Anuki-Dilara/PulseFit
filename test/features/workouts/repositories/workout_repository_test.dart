@@ -80,5 +80,27 @@ void main() {
       expect(strengthWorkout.exercises.first.durationSeconds, isNull);
       expect(strengthWorkout.exercises.first.restSeconds, 45);
     });
+
+    test('returns exercises for Morning Flexibility', () async {
+      final workouts = await workoutRepository.getWorkouts();
+      final flexibilityWorkout = workouts.firstWhere(
+        (workout) => workout.id == 'workout_004',
+      );
+      expect(flexibilityWorkout.exercises.length, 4);
+      expect(flexibilityWorkout.category, WorkoutCategory.flexibility);
+      expect(
+        flexibilityWorkout.exercises.map((exercise) => exercise.name).toList(),
+        [
+          'Cat-Cow Stretch',
+          "Child's Pose",
+          'Standing Hamstring Stretch',
+          'Standing Side Stretch',
+        ],
+      );
+      expect(flexibilityWorkout.exercises.first.sets, 2);
+      expect(flexibilityWorkout.exercises.first.durationSeconds, 45);
+      expect(flexibilityWorkout.exercises.first.repetitions, isNull);
+      expect(flexibilityWorkout.exercises.first.restSeconds, 20);
+    });
   });
 }
