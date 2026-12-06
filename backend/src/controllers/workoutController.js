@@ -1,0 +1,169 @@
+const mongoose = require('mongoose');
+const Workout = require('../models/Workout');
+const allowedFields = [
+  'name',
+  'description',
+  'category',
+  'durationMinutes',
+  'difficulty',
+  'equipment',
+  'exercises',
+];
+const getWorkoutData = (body) => {
+  const workoutData = {};
+  for (const field of allowedFields) {
+    if (Object.prototype.hasOwnProperty.call(body, field)) {
+      workoutData[field] = body[field];
+    }
+  }
+  return workoutData;
+};
+const handleControllerError = (res, error) => {
+  console.error('Workout controller error:', error.message);
+  if (
+    error.name === 'ValidationError' ||
+    error.name === 'CastError'
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid workout data.',
+      errors: error.message,
+    });
+  }
+  if (error.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: 'A duplicate workout record was detected.',
+    });
+  }
+  return res.status(500).json({
+    success: false,
+    message: 'An internal server error occurred.',
+  });
+};
+const createWorkout = async (req, res) => {
+  try {
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({
+        success: false,
+        message: 'A valid workout object is required.',
+      });
+    }
+    const workoutData = getWorkoutData(req.body);
+    const workout = await Workout.create(workoutData);
+    return res.status(201).json({
+      success: true,
+      message: 'Workout created successfully.',
+      data: workout,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+const getAllWorkouts = async (req, res) => {
+  try {
+    const workouts = await Workout.find().sort({ createdAt: -1 });
+    return res.status(200).json({
+      success: true,
+      count: workouts.length,
+      data: workouts,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+const getWorkoutById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid workout ID.',
+      });
+    }
+    const workout = await Workout.findById(id);
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: 'Workout not found.',
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: workout,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+const updateWorkout = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid workout ID.',
+      });
+    }
+    if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+      return res.status(400).json({
+        success: false,
+        message: 'A valid workout object is required.',
+      });
+    }
+    const workoutData = getWorkoutData(req.body);
+    if (Object.keys(workoutData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No valid workout fields were provided.',
+      });
+    }
+    const workout = await Workout.findById(id);
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: 'Workout not found.',
+      });
+    }
+    Object.assign(workout, workoutData);
+    await workout.save();
+    return res.status(200).json({
+      success: true,
+      message: 'Workout updated successfully.',
+      data: workout,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+const deleteWorkout = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid workout ID.',
+      });
+    }
+    const workout = await Workout.findByIdAndDelete(id);
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: 'Workout not found.',
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      message: 'Workout deleted successfully.',
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+module.exports = {
+  createWorkout,
+  getAllWorkouts,
+  getWorkoutById,
+  updateWorkout,
+  deleteWorkout,
+};
