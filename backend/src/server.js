@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const connectDB = require('./config/database');
 require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -9,7 +10,6 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'PulseFit API is running successfully.',
-    timestamp: new Date().toISOString(),
   });
 });
 app.use((req, res) => {
@@ -18,6 +18,15 @@ app.use((req, res) => {
     message: 'API endpoint not found.',
   });
 });
-app.listen(PORT, () => {
-  console.log(`PulseFit API running at http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`PulseFit API running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Unable to start PulseFit backend.');
+    process.exit(1);
+  }
+};
+startServer();
