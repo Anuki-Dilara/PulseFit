@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'workout_session_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 
@@ -18,10 +19,13 @@ class WorkoutDetailsView extends StatelessWidget {
           _buildWorkoutInformation(),
           const SizedBox(height: 24),
           _buildDescription(),
-          const SizedBox(height: 24),
           _buildEquipmentSection(),
           const SizedBox(height: 24),
           _buildExercisesSection(),
+          if (workout.exercises.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            _buildStartWorkoutButton(context),
+          ],
         ],
       ),
     );
@@ -331,6 +335,23 @@ class WorkoutDetailsView extends StatelessWidget {
             style: const TextStyle(color: PulseFitColors.primary, fontSize: 11),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStartWorkoutButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.icon(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => WorkoutSessionView(workout: workout),
+            ),
+          );
+        },
+        icon: const Icon(Icons.play_arrow),
+        label: const Text('Start Workout'),
       ),
     );
   }
