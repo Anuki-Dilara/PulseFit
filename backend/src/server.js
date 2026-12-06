@@ -1,3 +1,4 @@
+const workoutRoutes = require('./routes/workoutRoutes');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/database');
@@ -12,6 +13,8 @@ app.get('/api/health', (req, res) => {
     message: 'PulseFit API is running successfully.',
   });
 });
+
+app.use('/api/workouts', workoutRoutes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
