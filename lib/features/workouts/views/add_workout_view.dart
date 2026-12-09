@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
+
 import 'package:provider/provider.dart';
+
 import '../viewModel/myworkouts_view_model.dart';
 
 class AddWorkoutView extends StatefulWidget {
   final Workout? workout;
-  const AddWorkoutView({
-    super.key,
-    this.workout,
-  });
+  const AddWorkoutView({super.key, this.workout});
   @override
   State<AddWorkoutView> createState() => _AddWorkoutViewState();
 }
@@ -46,6 +46,23 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
     exerciseDurationController.dispose();
     restController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    //check whether an existing workout was passed
+    if (widget.workout != null) {
+      final workout = widget.workout!;
+      //load workout information into the text fields
+      nameController.text = workout.name;
+      descriptionController.text = workout.description;
+      durationController.text = workout.durationMinutes.toString();
+      equipmentController.text = workout.equipment.join(', ');
+      selectedCategory = workout.category;
+      selectedDifficulty = workout.difficulty;
+      exercises = List<WorkoutExercise>.from(workout.exercises);
+    }
   }
 
   //sdd an exercise to the workout
@@ -144,8 +161,8 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-  title: Text(
-    widget.workout == null ? 'Add Workout' : 'Edit Workout',),),
+        title: Text(widget.workout == null ? 'Add Workout' : 'Edit Workout'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(

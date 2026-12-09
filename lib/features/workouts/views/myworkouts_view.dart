@@ -129,20 +129,18 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
                 '${workout.durationLabel} • '
                 '${workout.difficulty.label}',
               ),
-             trailing: IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AddWorkoutView(
-                          workout: workout,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.edit),
-                  tooltip: 'Edit Workout',
-                ),
+              trailing: IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddWorkoutView(workout: workout),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit),
+                tooltip: 'Edit Workout',
+              ),
             ),
           );
         },
