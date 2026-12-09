@@ -26,14 +26,37 @@ class MyWorkoutsViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   // Create a new custom workout
   Future<bool> addWorkout(Workout workout) async {
     _errorMessage = null;
     try {
-      final newWorkout = await _repository.createCustomWorkout(
-        workout,
-      );
+      final newWorkout = await _repository.createCustomWorkout(workout);
       _workouts.insert(0, newWorkout);
+      notifyListeners();
+      return true;
+    } catch (error) {
+      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Update an existing custom workout
+  Future<bool> updateWorkout(
+    String id,
+    Workout workout,
+  ) async {
+    _errorMessage = null;
+    try {
+      final updatedWorkout =
+          await _repository.updateCustomWorkout(id, workout);
+      final index = _workouts.indexWhere(
+        (item) => item.id == id,
+      );
+      if (index != -1) {
+        _workouts[index] = updatedWorkout;
+      }
       notifyListeners();
       return true;
     } catch (error) {
@@ -45,5 +68,4 @@ class MyWorkoutsViewModel extends ChangeNotifier {
       return false;
     }
   }
-
 }
