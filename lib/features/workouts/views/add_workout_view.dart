@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
-
 import 'package:provider/provider.dart';
-
 import '../viewModel/myworkouts_view_model.dart';
 
 class AddWorkoutView extends StatefulWidget {
-  const AddWorkoutView({super.key});
+  final Workout? workout;
+  const AddWorkoutView({
+    super.key,
+    this.workout,
+  });
   @override
   State<AddWorkoutView> createState() => _AddWorkoutViewState();
 }
@@ -142,7 +143,9 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Workout')),
+      appBar: AppBar(
+  title: Text(
+    widget.workout == null ? 'Add Workout' : 'Edit Workout',),),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
