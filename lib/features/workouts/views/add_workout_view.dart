@@ -33,6 +33,7 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   bool useDuration = false;
   bool _isSaving = false;
   List<WorkoutExercise> exercises = [];
+  int? _editingExerciseIndex;
   @override
   void dispose() {
     nameController.dispose();
@@ -51,17 +52,32 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   @override
   void initState() {
     super.initState();
-    //check whether an existing workout was passed
     if (widget.workout != null) {
       final workout = widget.workout!;
-      //load workout information into the text fields
+      //load workout info
       nameController.text = workout.name;
       descriptionController.text = workout.description;
       durationController.text = workout.durationMinutes.toString();
       equipmentController.text = workout.equipment.join(', ');
       selectedCategory = workout.category;
       selectedDifficulty = workout.difficulty;
+      //load existing exercises
       exercises = List<WorkoutExercise>.from(workout.exercises);
+      //display the first exercise in input fields
+      if (exercises.isNotEmpty) {
+        _editingExerciseIndex = 0;
+        final exercise = exercises[0];
+        exerciseNameController.text = exercise.name;
+        exerciseDescriptionController.text = exercise.description;
+        setsController.text = exercise.sets.toString();
+        restController.text = exercise.restSeconds.toString();
+        useDuration = exercise.durationSeconds != null;
+        if (useDuration) {
+          exerciseDurationController.text = exercise.durationSeconds.toString();
+        } else {
+          repetitionsController.text = exercise.repetitions.toString();
+        }
+      }
     }
   }
 
@@ -81,8 +97,15 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
           : null,
       restSeconds: int.parse(restController.text),
     );
+    final isEditing = _editingExerciseIndex != null;
     setState(() {
-      exercises.add(exercise);
+      if (isEditing) {
+        exercises[_editingExerciseIndex!] = exercise;
+      } else {
+        exercises.add(exercise);
+      }
+      _editingExerciseIndex = null;
+      useDuration = false;
     });
     exerciseNameController.clear();
     exerciseDescriptionController.clear();
@@ -91,7 +114,13 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
     exerciseDurationController.clear();
     restController.text = '30';
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Exercise added successfully.')),
+      SnackBar(
+        content: Text(
+          isEditing
+              ? 'Exercise updated successfully.'
+              : 'Exercise added successfully.',
+        ),
+      ),
     );
   }
 
@@ -99,6 +128,22 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   void removeExercise(int index) {
     setState(() {
       exercises.removeAt(index);
+    });
+  }
+
+  //load existing exercise into input fields
+  void editExercise(int index) {
+    final exercise = exercises[index];
+    setState(() {
+      _editingExerciseIndex = index;
+      exerciseNameController.text = exercise.name;
+      exerciseDescriptionController.text = exercise.description;
+      setsController.text = exercise.sets.toString();
+      restController.text = exercise.restSeconds.toString();
+      useDuration = exercise.durationSeconds != null;
+      repetitionsController.text = exercise.repetitions?.toString() ?? '';
+      exerciseDurationController.text =
+          exercise.durationSeconds?.toString() ?? '';
     });
   }
 
@@ -420,9 +465,30 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
                     child: ElevatedButton.icon(
                       onPressed: addExercise,
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Exercise'),
+                      label: Text(
+                        _editingExerciseIndex != null
+                            ? 'Update Exercise'
+                            : 'Add Exercise',
+                      ),
                     ),
                   ),
+                  if (_editingExerciseIndex != null)
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _editingExerciseIndex = null;
+                          useDuration = false;
+                        });
+
+                        exerciseNameController.clear();
+                        exerciseDescriptionController.clear();
+                        setsController.clear();
+                        repetitionsController.clear();
+                        exerciseDurationController.clear();
+                        restController.text = '30';
+                      },
+                      child: const Text('Add New Exercise'),
+                    ),
                 ],
               ),
             ),
@@ -448,12 +514,21 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
                   child: ListTile(
                     title: Text(exercise.name),
                     subtitle: Text(exercise.targetLabel),
-                    trailing: IconButton(
-                      onPressed: () => removeExercise(index),
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: PulseFitColors.error,
-                      ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: () => editExercise(index),
+                          icon: const Icon(Icons.edit),
+                        ),
+                        IconButton(
+                          onPressed: () => removeExercise(index),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: PulseFitColors.error,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
