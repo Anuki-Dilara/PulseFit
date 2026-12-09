@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
 import 'app/navigation/main_navigation.dart';
 import 'app/theme/theme.dart';
 import 'features/workouts/repositories/workout_repository.dart';
 import 'features/workouts/viewModel/workout_view_model.dart';
-
 void main() {
   runApp(
     ChangeNotifierProvider<WorkoutViewModel>(
@@ -14,10 +12,8 @@ void main() {
     ),
   );
 }
-
 class PulseFitApp extends StatelessWidget {
   const PulseFitApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

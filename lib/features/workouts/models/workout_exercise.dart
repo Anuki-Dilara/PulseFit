@@ -18,14 +18,41 @@ class WorkoutExercise {
   final int? repetitions;
   final int? durationSeconds;
   final int restSeconds;
+  factory WorkoutExercise.fromJson(Map<String, dynamic> json) {
+    return WorkoutExercise(
+      id: (json['_id'] ?? json['id'] ?? '').toString(),
+      name: json['name'],
+      description: json['description'],
+      sets: (json['sets'] as num).toInt(),
+      repetitions: json['repetitions'] == null
+          ? null
+          : (json['repetitions'] as num).toInt(),
+      durationSeconds: json['durationSeconds'] == null
+          ? null
+          : (json['durationSeconds'] as num).toInt(),
+      restSeconds: (json['restSeconds'] as num).toInt(),
+    );
+  }
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'description': description,
+      'sets': sets,
+      'repetitions': repetitions,
+      'durationSeconds': durationSeconds,
+      'restSeconds': restSeconds,
+    };
+  }
   String get targetLabel {
     if (repetitions != null) {
       return '$sets sets × $repetitions reps';
     }
+
     return '$sets sets × ${durationSeconds}s';
   }
-
   String get restLabel {
-    return restSeconds == 0 ? 'No scheduled rest' : '$restSeconds seconds rest';
+    return restSeconds == 0
+        ? 'No scheduled rest'
+        : '$restSeconds seconds rest';
   }
 }

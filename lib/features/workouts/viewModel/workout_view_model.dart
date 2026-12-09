@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
 class WorkoutViewModel extends ChangeNotifier {
   WorkoutViewModel(this._repository);
-
   final WorkoutRepository _repository;
   List<Workout> _workouts = [];
   String _searchQuery = '';
@@ -23,7 +21,6 @@ class WorkoutViewModel extends ChangeNotifier {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
-
     try {
       _workouts = await _repository.getWorkouts();
     } catch (_) {
@@ -33,33 +30,27 @@ class WorkoutViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
-
   void setSearchQuery(String value) {
     if (_searchQuery == value) return;
 
     _searchQuery = value;
     notifyListeners();
   }
-
   void selectCategory(WorkoutCategory? category) {
     _selectedCategory = category;
     notifyListeners();
   }
-
   void selectDifficulty(WorkoutDifficulty? difficulty) {
     _selectedDifficulty = difficulty;
     notifyListeners();
   }
-
   void clearFilters() {
     _selectedCategory = null;
     _selectedDifficulty = null;
     notifyListeners();
   }
-
   List<Workout> get filteredWorkouts {
     final query = _searchQuery.trim().toLowerCase();
-
     return _workouts
         .where((workout) {
           final matchesSearch =
@@ -67,19 +58,15 @@ class WorkoutViewModel extends ChangeNotifier {
               workout.name.toLowerCase().contains(query) ||
               workout.description.toLowerCase().contains(query) ||
               workout.category.label.toLowerCase().contains(query);
-
           final matchesCategory =
               _selectedCategory == null ||
               workout.category == _selectedCategory;
-
           final matchesDifficulty =
               _selectedDifficulty == null ||
               workout.difficulty == _selectedDifficulty;
-
           return matchesSearch && matchesCategory && matchesDifficulty;
         })
         .toList(growable: false);
   }
-
   int get workoutCount => filteredWorkouts.length;
 }

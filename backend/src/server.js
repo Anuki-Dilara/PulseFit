@@ -13,7 +13,6 @@ app.get('/api/health', (req, res) => {
     message: 'PulseFit API is running successfully.',
   });
 });
-
 app.use('/api/workouts', workoutRoutes);
 app.use((req, res) => {
   res.status(404).json({

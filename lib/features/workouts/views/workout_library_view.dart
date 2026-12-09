@@ -1,18 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
 import 'workout_details_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/workout_view_model.dart';
-
 class WorkoutLibraryView extends StatefulWidget {
   const WorkoutLibraryView({super.key});
-
   @override
   State<WorkoutLibraryView> createState() => _WorkoutLibraryViewState();
 }
-
 class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
   @override
   void initState() {
@@ -23,44 +19,29 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       }
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<WorkoutViewModel>();
     final workouts = viewModel.filteredWorkouts;
-
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         _buildHeading(context),
-
         const SizedBox(height: 22),
-
         _buildSearchField(viewModel),
-
         const SizedBox(height: 24),
-
         _buildSectionTitle('Workout Categories'),
-
         const SizedBox(height: 12),
-
         _buildCategoryFilters(viewModel),
-
         const SizedBox(height: 24),
-
         _buildSectionTitle('Difficulty Level'),
-
         const SizedBox(height: 12),
-
         _buildDifficultyFilters(viewModel),
-
         const SizedBox(height: 24),
-
         _buildWorkoutResults(viewModel, workouts),
       ],
     );
   }
-
   Widget _buildHeading(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +61,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ],
     );
   }
-
   Widget _buildSearchField(WorkoutViewModel viewModel) {
     return TextField(
       onChanged: viewModel.setSearchQuery,
@@ -107,7 +87,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ),
     );
   }
-
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -118,7 +97,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ),
     );
   }
-
   Widget _buildCategoryFilters(WorkoutViewModel viewModel) {
     return Wrap(
       spacing: 8,
@@ -141,7 +119,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ],
     );
   }
-
   Widget _buildDifficultyFilters(WorkoutViewModel viewModel) {
     return Wrap(
       spacing: 8,
@@ -164,7 +141,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ],
     );
   }
-
   Widget _buildWorkoutResults(
     WorkoutViewModel viewModel,
     List<Workout> workouts,
@@ -177,15 +153,12 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
         ),
       );
     }
-
     if (viewModel.errorMessage != null) {
       return _buildErrorState(viewModel);
     }
-
     if (workouts.isEmpty) {
       return _buildEmptyState(viewModel);
     }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -202,7 +175,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ],
     );
   }
-
   Widget _buildWorkoutCard(Workout workout) {
     return Card(
       color: PulseFitColors.surface,
@@ -297,7 +269,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ),
     );
   }
-
   Widget _buildInformationTag(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
@@ -318,7 +289,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ),
     );
   }
-
   Widget _buildEmptyState(WorkoutViewModel viewModel) {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -360,7 +330,6 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       ),
     );
   }
-
   Widget _buildErrorState(WorkoutViewModel viewModel) {
     return Container(
       padding: const EdgeInsets.all(24),

@@ -1,6 +1,5 @@
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
-
 class WorkoutRepository {
   final List<Workout> _workouts = const [
     Workout(
