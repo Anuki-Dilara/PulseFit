@@ -51,6 +51,48 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
     );
   }
 
+  // show confirmation before deleting workout
+  Future<void> confirmDeleteWorkout(String id, String name) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Workout'),
+          content: Text('Are you sure you want to delete "$name"?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+    if (shouldDelete != true || !mounted) {
+      return;
+    }
+    final viewModel = context.read<MyWorkoutsViewModel>();
+    final success = await viewModel.deleteWorkout(id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? '$name deleted successfully.'
+              : viewModel.errorMessage ?? 'Unable to delete workout.',
+        ),
+      ),
+    );
+  }
+
   Widget _buildWorkoutList(MyWorkoutsViewModel viewModel) {
     if (viewModel.isLoading && viewModel.workouts.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -129,17 +171,36 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
                 '${workout.durationLabel} • '
                 '${workout.difficulty.label}',
               ),
-              trailing: IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AddWorkoutView(workout: workout),
+
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Edit workout
+                  IconButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              AddWorkoutView(workout: workout),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Edit Workout',
+                  ),
+                  // Delete workout
+                  IconButton(
+                    onPressed: () {
+                      confirmDeleteWorkout(workout.id, workout.name);
+                    },
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: PulseFitColors.error,
                     ),
-                  );
-                },
-                icon: const Icon(Icons.edit),
-                tooltip: 'Edit Workout',
+                    tooltip: 'Delete Workout',
+                  ),
+                ],
               ),
             ),
           );
