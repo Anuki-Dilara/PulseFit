@@ -1,6 +1,12 @@
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
+import '../services/workout_api_service.dart';
+
 class WorkoutRepository {
+  WorkoutRepository({WorkoutApiService? apiService})
+    : _apiService = apiService ?? WorkoutApiService();
+
+  final WorkoutApiService _apiService;
   final List<Workout> _workouts = const [
     Workout(
       id: 'workout_001',
@@ -178,5 +184,25 @@ class WorkoutRepository {
   ];
   Future<List<Workout>> getWorkouts() async {
     return List<Workout>.unmodifiable(_workouts);
+  }
+
+  Future<List<Workout>> getCustomWorkouts() async {
+    return await _apiService.getWorkouts();
+  }
+
+  Future<Workout> createCustomWorkout(Workout workout) async {
+    return await _apiService.createWorkout(workout);
+  }
+
+  Future<Workout> updateCustomWorkout(String id, Workout workout) async {
+    return await _apiService.updateWorkout(id, workout);
+  }
+
+  Future<void> deleteCustomWorkout(String id) async {
+    await _apiService.deleteWorkout(id);
+  }
+
+  Future<Workout> getCustomWorkoutById(String id) async {
+    return await _apiService.getWorkoutById(id);
   }
 }
