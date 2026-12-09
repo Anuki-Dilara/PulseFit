@@ -3,11 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
+
+import 'package:provider/provider.dart';
+
+import '../viewModel/myworkouts_view_model.dart';
+
 class AddWorkoutView extends StatefulWidget {
   const AddWorkoutView({super.key});
   @override
   State<AddWorkoutView> createState() => _AddWorkoutViewState();
 }
+
 class _AddWorkoutViewState extends State<AddWorkoutView> {
   final _formKey = GlobalKey<FormState>();
   final _exerciseFormKey = GlobalKey<FormState>();
@@ -24,6 +30,7 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   WorkoutCategory selectedCategory = WorkoutCategory.cardio;
   WorkoutDifficulty selectedDifficulty = WorkoutDifficulty.beginner;
   bool useDuration = false;
+  bool _isSaving = false;
   List<WorkoutExercise> exercises = [];
   @override
   void dispose() {
@@ -39,6 +46,7 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
     restController.dispose();
     super.dispose();
   }
+
   //sdd an exercise to the workout
   void addExercise() {
     if (!_exerciseFormKey.currentState!.validate()) {
@@ -68,14 +76,16 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
       const SnackBar(content: Text('Exercise added successfully.')),
     );
   }
+
   //remove an exercise from the workout
   void removeExercise(int index) {
     setState(() {
       exercises.removeAt(index);
     });
   }
-  // Validate the workout information
-  void validateForm() {
+
+  //save the workout to the backend.
+  Future<void> saveWorkout() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -85,14 +95,50 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Workout form completed. Saving will be implemented next.',
-        ),
-      ),
+    setState(() {
+      _isSaving = true;
+    });
+    final workout = Workout(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: nameController.text.trim(),
+      description: descriptionController.text.trim(),
+      category: selectedCategory,
+      durationMinutes: int.parse(durationController.text),
+      difficulty: selectedDifficulty,
+      equipment: equipmentController.text.trim().isEmpty
+          ? []
+          : equipmentController.text
+                .split(',')
+                .map((item) => item.trim())
+                .where((item) => item.isNotEmpty)
+                .toList(),
+      exercises: exercises,
     );
+    try {
+      final viewModel = context.read<MyWorkoutsViewModel>();
+      final success = await viewModel.addWorkout(workout);
+      if (!mounted) return;
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Workout saved successfully!')),
+        );
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(viewModel.errorMessage ?? 'Unable to save workout.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -396,11 +442,10 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: validateForm,
-                child: const Text('Continue'),
+                onPressed: _isSaving ? null : saveWorkout,
+                child: Text(_isSaving ? 'Saving...' : 'Save Workout'),
               ),
             ),
-
             const SizedBox(height: 20),
           ],
         ),
