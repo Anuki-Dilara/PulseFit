@@ -1,192 +1,408 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
+import '../models/workout_exercise.dart';
 class AddWorkoutView extends StatefulWidget {
   const AddWorkoutView({super.key});
   @override
   State<AddWorkoutView> createState() => _AddWorkoutViewState();
 }
-
 class _AddWorkoutViewState extends State<AddWorkoutView> {
   final _formKey = GlobalKey<FormState>();
+  final _exerciseFormKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
   final descriptionController = TextEditingController();
   final durationController = TextEditingController();
   final equipmentController = TextEditingController();
+  final exerciseNameController = TextEditingController();
+  final exerciseDescriptionController = TextEditingController();
+  final setsController = TextEditingController();
+  final repetitionsController = TextEditingController();
+  final exerciseDurationController = TextEditingController();
+  final restController = TextEditingController(text: '30');
   WorkoutCategory selectedCategory = WorkoutCategory.cardio;
   WorkoutDifficulty selectedDifficulty = WorkoutDifficulty.beginner;
+  bool useDuration = false;
+  List<WorkoutExercise> exercises = [];
   @override
   void dispose() {
     nameController.dispose();
     descriptionController.dispose();
     durationController.dispose();
     equipmentController.dispose();
+    exerciseNameController.dispose();
+    exerciseDescriptionController.dispose();
+    setsController.dispose();
+    repetitionsController.dispose();
+    exerciseDurationController.dispose();
+    restController.dispose();
     super.dispose();
   }
-  void validateForm() {
-    if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Form validated. Workout saving will be added next.',
-          ),
-        ),
-      );
+  //sdd an exercise to the workout
+  void addExercise() {
+    if (!_exerciseFormKey.currentState!.validate()) {
+      return;
     }
+    final exercise = WorkoutExercise(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: exerciseNameController.text.trim(),
+      description: exerciseDescriptionController.text.trim(),
+      sets: int.parse(setsController.text),
+      repetitions: useDuration ? null : int.parse(repetitionsController.text),
+      durationSeconds: useDuration
+          ? int.parse(exerciseDurationController.text)
+          : null,
+      restSeconds: int.parse(restController.text),
+    );
+    setState(() {
+      exercises.add(exercise);
+    });
+    exerciseNameController.clear();
+    exerciseDescriptionController.clear();
+    setsController.clear();
+    repetitionsController.clear();
+    exerciseDurationController.clear();
+    restController.text = '30';
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Exercise added successfully.')),
+    );
+  }
+  //remove an exercise from the workout
+  void removeExercise(int index) {
+    setState(() {
+      exercises.removeAt(index);
+    });
+  }
+  // Validate the workout information
+  void validateForm() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    if (exercises.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please add at least one exercise.')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Workout form completed. Saving will be implemented next.',
+        ),
+      ),
+    );
   }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add Workout'),
-      ),
+      appBar: AppBar(title: const Text('Add Workout')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Workout Information',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: PulseFitColors.primary,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Workout Information',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: PulseFitColors.primary,
               ),
-              const SizedBox(height: 20),
-              // Workout name
-              TextFormField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Workout Name',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a workout name.';
-                  }
-                  return null;
-                },
+            ),
+            const SizedBox(height: 20),
+            // Workout information form
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Workout Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a workout name.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: descriptionController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Description',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a description.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<WorkoutCategory>(
+                    initialValue: selectedCategory,
+                    decoration: const InputDecoration(
+                      labelText: 'Category',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: WorkoutCategory.values.map((category) {
+                      return DropdownMenuItem(
+                        value: category,
+                        child: Text(category.label),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedCategory = value;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: durationController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Duration (minutes)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      final duration = int.tryParse(value ?? '');
+                      if (duration == null || duration <= 0) {
+                        return 'Enter a valid duration.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<WorkoutDifficulty>(
+                    initialValue: selectedDifficulty,
+                    decoration: const InputDecoration(
+                      labelText: 'Difficulty',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: WorkoutDifficulty.values.map((difficulty) {
+                      return DropdownMenuItem(
+                        value: difficulty,
+                        child: Text(difficulty.label),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedDifficulty = value;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: equipmentController,
+                    decoration: const InputDecoration(
+                      labelText: 'Equipment',
+                      hintText: 'Example: Dumbbells, Yoga mat',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              // Workout description
-              TextFormField(
-                controller: descriptionController,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a description.';
-                  }
-                  return null;
-                },
+            ),
+            const SizedBox(height: 30),
+            const Text(
+              'Exercises',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: PulseFitColors.primary,
               ),
-              const SizedBox(height: 16),
-              // Workout category
-              DropdownButtonFormField<WorkoutCategory>(
-                initialValue: selectedCategory,
-                decoration: const InputDecoration(
-                  labelText: 'Category',
-                  border: OutlineInputBorder(),
-                ),
-                items: WorkoutCategory.values.map((category) {
-                  return DropdownMenuItem(
-                    value: category,
-                    child: Text(category.label),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      selectedCategory = value;
-                    });
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              // Workout duration
-              TextFormField(
-                controller: durationController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Duration (minutes)',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  final duration = int.tryParse(value ?? '');
+            ),
+            const SizedBox(height: 16),
+            // Exercise information form
+            Form(
+              key: _exerciseFormKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: exerciseNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Exercise Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Enter an exercise name.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: exerciseDescriptionController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Exercise Description',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Enter an exercise description.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: setsController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Number of Sets',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      final sets = int.tryParse(value ?? '');
+                      if (sets == null || sets <= 0) {
+                        return 'Enter a valid number of sets.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<bool>(
+                    initialValue: useDuration,
+                    decoration: const InputDecoration(
+                      labelText: 'Exercise Target Type',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: false,
+                        child: Text('Repetitions'),
+                      ),
+                      DropdownMenuItem(
+                        value: true,
+                        child: Text('Duration (Seconds)'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() {
+                          useDuration = value;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  if (!useDuration)
+                    TextFormField(
+                      controller: repetitionsController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Repetitions',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final reps = int.tryParse(value ?? '');
 
-                  if (duration == null || duration <= 0) {
-                    return 'Enter a valid duration.';
-                  }
-                  return null;
-                },
+                        if (reps == null || reps <= 0) {
+                          return 'Enter valid repetitions.';
+                        }
+                        return null;
+                      },
+                    )
+                  else
+                    TextFormField(
+                      controller: exerciseDurationController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Exercise Duration (Seconds)',
+                        border: OutlineInputBorder(),
+                      ),
+                      validator: (value) {
+                        final seconds = int.tryParse(value ?? '');
+                        if (seconds == null || seconds <= 0) {
+                          return 'Enter a valid duration.';
+                        }
+                        return null;
+                      },
+                    ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: restController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Rest Period (Seconds)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      final rest = int.tryParse(value ?? '');
+                      if (rest == null || rest < 0) {
+                        return 'Enter a valid rest period.';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: addExercise,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add Exercise'),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              // Workout difficulty
-              DropdownButtonFormField<WorkoutDifficulty>(
-                initialValue: selectedDifficulty,
-                decoration: const InputDecoration(
-                  labelText: 'Difficulty',
-                  border: OutlineInputBorder(),
-                ),
-                items: WorkoutDifficulty.values.map((difficulty) {
-                  return DropdownMenuItem(
-                    value: difficulty,
-                    child: Text(difficulty.label),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() {
-                      selectedDifficulty = value;
-                    });
-                  }
-                },
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Added Exercises',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: PulseFitColors.primary,
               ),
-              const SizedBox(height: 16),
-              // Equipment
-              TextFormField(
-                controller: equipmentController,
-                decoration: const InputDecoration(
-                  labelText: 'Equipment',
-                  hintText: 'Example: Dumbbells, Yoga mat',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 24),
+            ),
+            const SizedBox(height: 10),
+            if (exercises.isEmpty)
               const Text(
-                'Exercises',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: PulseFitColors.primary,
-                ),
+                'No exercises added yet.',
+                style: TextStyle(color: PulseFitColors.textSecondary),
+              )
+            else
+              ...List.generate(exercises.length, (index) {
+                final exercise = exercises[index];
+                return Card(
+                  child: ListTile(
+                    title: Text(exercise.name),
+                    subtitle: Text(exercise.targetLabel),
+                    trailing: IconButton(
+                      onPressed: () => removeExercise(index),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: PulseFitColors.error,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            const SizedBox(height: 30),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: validateForm,
+                child: const Text('Continue'),
               ),
-              const SizedBox(height: 10),
-              const Text(
-                'You can add exercises in the next development step.',
-                style: TextStyle(
-                  color: PulseFitColors.textSecondary,
-                ),
-              ),
+            ),
 
-              const SizedBox(height: 30),
-              // Temporary form validation button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: validateForm,
-                  child: const Text('Continue'),
-                ),
-              ),
-            ],
-          ),
+            const SizedBox(height: 20),
+          ],
         ),
       ),
     );
