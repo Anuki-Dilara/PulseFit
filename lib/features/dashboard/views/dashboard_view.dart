@@ -1,47 +1,29 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../../../app/theme/colors.dart';
-
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
-
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         _buildHeader(),
-
         const SizedBox(height: 28),
-
         _buildGreeting(context),
-
         const SizedBox(height: 22),
-
         _buildWelcomeCard(),
-
         const SizedBox(height: 28),
-
         _buildSectionTitle('Today\'s Activity'),
-
         const SizedBox(height: 12),
-
         _buildActivityEmptyState(),
-
         const SizedBox(height: 28),
-
         _buildSectionTitle('Your Fitness Journey'),
-
         const SizedBox(height: 12),
-
         _buildFeatureCards(context),
-
         const SizedBox(height: 24),
       ],
     );
   }
-
-  // PulseFit branding at the top of the dashboard.
   Widget _buildHeader() {
     return Row(
       children: [
@@ -58,9 +40,7 @@ class DashboardView extends StatelessWidget {
             size: 27,
           ),
         ),
-
         const SizedBox(width: 12),
-
         const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -85,7 +65,6 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-
   Widget _buildGreeting(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,9 +76,7 @@ class DashboardView extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 6),
-
         Text(
           'Ready to make today count?',
           style: Theme.of(context).textTheme.bodyMedium
@@ -108,7 +85,6 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-
   Widget _buildWelcomeCard() {
     return Container(
       padding: const EdgeInsets.all(22),
@@ -132,9 +108,7 @@ class DashboardView extends StatelessWidget {
               letterSpacing: 1,
             ),
           ),
-
           const SizedBox(height: 14),
-
           const Text(
             'Small steps.\nStronger habits.',
             style: TextStyle(
@@ -144,16 +118,12 @@ class DashboardView extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-
           const SizedBox(height: 10),
-
           const Text(
             'Build a healthier routine, one workout at a time.',
             style: TextStyle(color: Colors.white70, fontSize: 13),
           ),
-
           const SizedBox(height: 18),
-
           const Align(
             alignment: Alignment.centerRight,
             child: Icon(
@@ -166,7 +136,6 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -177,7 +146,6 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildActivityEmptyState() {
     return Container(
       width: double.infinity,
@@ -194,9 +162,7 @@ class DashboardView extends StatelessWidget {
             size: 38,
             color: PulseFitColors.secondary,
           ),
-
           SizedBox(height: 12),
-
           Text(
             'No activity recorded yet',
             style: TextStyle(
@@ -205,9 +171,7 @@ class DashboardView extends StatelessWidget {
               color: PulseFitColors.primary,
             ),
           ),
-
           SizedBox(height: 6),
-
           Text(
             'Complete your first workout to start tracking your progress.',
             textAlign: TextAlign.center,
@@ -221,7 +185,6 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildFeatureCards(BuildContext context) {
     return Row(
       children: [
@@ -232,9 +195,7 @@ class DashboardView extends StatelessWidget {
             description: 'Explore exercise routines',
           ),
         ),
-
         const SizedBox(width: 12),
-
         Expanded(
           child: _buildFeatureCard(
             icon: Icons.flag_outlined,
@@ -245,7 +206,6 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,
@@ -262,9 +222,7 @@ class DashboardView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 26, color: PulseFitColors.secondary),
-
           const SizedBox(height: 12),
-
           Text(
             title,
             style: const TextStyle(
@@ -273,9 +231,7 @@ class DashboardView extends StatelessWidget {
               color: PulseFitColors.primary,
             ),
           ),
-
           const SizedBox(height: 5),
-
           Text(
             description,
             style: const TextStyle(

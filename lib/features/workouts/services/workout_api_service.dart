@@ -1,0 +1,130 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../models/workout.dart';
+
+class WorkoutApiService {
+  static const String baseUrl = 'http://10.0.2.2:5000/api/workouts';
+  Future<http.Response> sendRequest(Future<http.Response> request) async {
+    try {
+      return await request.timeout(const Duration(seconds: 15));
+    } on SocketException {
+      throw Exception(
+        'Cannot connect to the server. Check your internet connection.',
+      );
+    } on TimeoutException {
+      throw Exception('Request timed out. Please try again.');
+    }
+  }
+
+  Map<String, dynamic> decodeResponse(String responseBody) {
+    final decoded = jsonDecode(responseBody);
+
+    if (decoded is! Map) {
+      throw Exception('Invalid server response.');
+    }
+    return Map<String, dynamic>.from(decoded);
+  }
+
+  String getErrorMessage(http.Response response) {
+    try {
+      final data = decodeResponse(response.body);
+      return data['message'] ??
+          'Request failed with status ${response.statusCode}.';
+    } catch (_) {
+      return 'Request failed with status ${response.statusCode}.';
+    }
+  }
+
+  //get all
+  Future<List<Workout>> getWorkouts() async {
+    final response = await sendRequest(http.get(Uri.parse(baseUrl)));
+    if (response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+      if (data['success'] != true || data['data'] is! List) {
+        throw Exception('Invalid workout response.');
+      }
+      return (data['data'] as List)
+          .map(
+            (item) => Workout.fromJson(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList();
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  Future<Workout> getWorkoutById(String id) async {
+    final response = await sendRequest(http.get(Uri.parse('$baseUrl/$id')));
+
+    if (response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+      if (data['success'] != true || data['data'] is! Map) {
+        throw Exception('Invalid workout response.');
+      }
+      return Workout.fromJson(Map<String, dynamic>.from(data['data'] as Map));
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  // create
+  Future<Workout> createWorkout(Workout workout) async {
+    final response = await sendRequest(
+      http.post(
+        Uri.parse(baseUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(workout.toJson()),
+      ),
+    );
+    if (response.statusCode == 201) {
+      final data = decodeResponse(response.body);
+
+      if (data['success'] != true || data['data'] is! Map) {
+        throw Exception('Invalid workout response.');
+      }
+      return Workout.fromJson(Map<String, dynamic>.from(data['data'] as Map));
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  //update
+  Future<Workout> updateWorkout(String id, Workout workout) async {
+    final response = await sendRequest(
+      http.put(
+        Uri.parse('$baseUrl/$id'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(workout.toJson()),
+      ),
+    );
+    if (response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+
+      if (data['success'] != true || data['data'] is! Map) {
+        throw Exception('Invalid workout response.');
+      }
+
+      return Workout.fromJson(Map<String, dynamic>.from(data['data'] as Map));
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  //del
+  Future<void> deleteWorkout(String id) async {
+    final response = await sendRequest(http.delete(Uri.parse('$baseUrl/$id')));
+    if (response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+
+      if (data['success'] != true) {
+        throw Exception('Unable to delete workout.');
+      }
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+}
