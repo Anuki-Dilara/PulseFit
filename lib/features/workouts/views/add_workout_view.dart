@@ -148,21 +148,29 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
   }
 
   //save the workout to the backend.
+
+  // Save a new workout or update an existing workout.
   Future<void> saveWorkout() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+
     if (exercises.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add at least one exercise.')),
       );
       return;
     }
+
     setState(() {
       _isSaving = true;
     });
+
+    // Keep the existing ID when editing
     final workout = Workout(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id:
+          widget.workout?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       name: nameController.text.trim(),
       description: descriptionController.text.trim(),
       category: selectedCategory,
@@ -179,11 +187,25 @@ class _AddWorkoutViewState extends State<AddWorkoutView> {
     );
     try {
       final viewModel = context.read<MyWorkoutsViewModel>();
-      final success = await viewModel.addWorkout(workout);
+
+      bool success;
+
+      // Check whether this is an Add or Edit operation.
+      if (widget.workout != null) {
+        success = await viewModel.updateWorkout(widget.workout!.id, workout);
+      } else {
+        success = await viewModel.addWorkout(workout);
+      }
       if (!mounted) return;
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Workout saved successfully!')),
+          SnackBar(
+            content: Text(
+              widget.workout != null
+                  ? 'Workout updated successfully!'
+                  : 'Workout saved successfully!',
+            ),
+          ),
         );
         Navigator.pop(context);
       } else {
