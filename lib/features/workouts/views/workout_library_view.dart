@@ -35,7 +35,15 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
         const SizedBox(height: 15),
         SizedBox(
           width: double.infinity,
-          child: ElevatedButton.icon(
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: PulseFitColors.secondary,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
             onPressed: () {
               Navigator.push(
                 context,
