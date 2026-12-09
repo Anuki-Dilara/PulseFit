@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
-
 class MyWorkoutsViewModel extends ChangeNotifier {
   MyWorkoutsViewModel(this._repository);
   final WorkoutRepository _repository;
@@ -12,4 +10,21 @@ class MyWorkoutsViewModel extends ChangeNotifier {
   List<Workout> get workouts => _workouts;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  // Load custom workouts from the backend
+  Future<void> loadWorkouts() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      _workouts = await _repository.getCustomWorkouts();
+    } catch (error) {
+      _errorMessage = error.toString().replaceFirst(
+        'Exception: ',
+        '',
+      );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 }
