@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
+
 class MyWorkoutsViewModel extends ChangeNotifier {
   MyWorkoutsViewModel(this._repository);
   final WorkoutRepository _repository;
@@ -18,13 +20,30 @@ class MyWorkoutsViewModel extends ChangeNotifier {
     try {
       _workouts = await _repository.getCustomWorkouts();
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst(
-        'Exception: ',
-        '',
-      );
+      _errorMessage = error.toString().replaceFirst('Exception: ', '');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+  // Create a new custom workout
+  Future<bool> addWorkout(Workout workout) async {
+    _errorMessage = null;
+    try {
+      final newWorkout = await _repository.createCustomWorkout(
+        workout,
+      );
+      _workouts.insert(0, newWorkout);
+      notifyListeners();
+      return true;
+    } catch (error) {
+      _errorMessage = error.toString().replaceFirst(
+        'Exception: ',
+        '',
+      );
+      notifyListeners();
+      return false;
+    }
+  }
+
 }
