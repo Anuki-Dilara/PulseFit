@@ -43,20 +43,31 @@ class MyWorkoutsViewModel extends ChangeNotifier {
   }
 
   // Update an existing custom workout
-  Future<bool> updateWorkout(
-    String id,
-    Workout workout,
-  ) async {
+  Future<bool> updateWorkout(String id, Workout workout) async {
     _errorMessage = null;
     try {
-      final updatedWorkout =
-          await _repository.updateCustomWorkout(id, workout);
-      final index = _workouts.indexWhere(
-        (item) => item.id == id,
-      );
+      final updatedWorkout = await _repository.updateCustomWorkout(id, workout);
+      final index = _workouts.indexWhere((item) => item.id == id);
       if (index != -1) {
         _workouts[index] = updatedWorkout;
       }
+      notifyListeners();
+      return true;
+    } catch (error) {
+      _errorMessage = error.toString().replaceFirst('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // Delete an existing custom workout.
+  Future<bool> deleteWorkout(String id) async {
+    _errorMessage = null;
+    try {
+      await _repository.deleteCustomWorkout(id);
+      _workouts.removeWhere(
+        (workout) => workout.id == id,
+      );
       notifyListeners();
       return true;
     } catch (error) {
