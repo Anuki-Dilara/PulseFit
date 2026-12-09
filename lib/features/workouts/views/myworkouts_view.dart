@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
+import 'add_workout_view.dart';
 import '../../../app/theme/colors.dart';
 import '../viewModel/myworkouts_view_model.dart';
 
@@ -37,6 +37,18 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
         ],
       ),
       body: _buildWorkoutList(viewModel),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddWorkoutView(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Add Workout'),
+      ),
     );
   }
 
