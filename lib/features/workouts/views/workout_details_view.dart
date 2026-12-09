@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'workout_session_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
+
 class WorkoutDetailsView extends StatelessWidget {
   final Workout workout;
   const WorkoutDetailsView({super.key, required this.workout});
@@ -28,6 +30,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildWorkoutBanner() {
     return Container(
       width: double.infinity,
@@ -64,6 +67,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildWorkoutInformation() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +103,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildInformationCard({
     required IconData icon,
     required String label,
@@ -136,6 +141,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildDescription() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,6 +175,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildEquipmentSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,6 +230,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildExercisesSection() {
     if (workout.exercises.isEmpty) {
       return const SizedBox.shrink();
@@ -307,6 +315,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildExerciseTag(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -327,6 +336,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildStartWorkoutButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,

@@ -65,16 +65,11 @@ class MyWorkoutsViewModel extends ChangeNotifier {
     _errorMessage = null;
     try {
       await _repository.deleteCustomWorkout(id);
-      _workouts.removeWhere(
-        (workout) => workout.id == id,
-      );
+      _workouts.removeWhere((workout) => workout.id == id);
       notifyListeners();
       return true;
     } catch (error) {
-      _errorMessage = error.toString().replaceFirst(
-        'Exception: ',
-        '',
-      );
+      _errorMessage = error.toString().replaceFirst('Exception: ', '');
       notifyListeners();
       return false;
     }

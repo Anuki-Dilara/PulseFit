@@ -43,6 +43,7 @@ class WorkoutExercise {
       'restSeconds': restSeconds,
     };
   }
+
   String get targetLabel {
     if (repetitions != null) {
       return '$sets sets × $repetitions reps';
@@ -50,9 +51,8 @@ class WorkoutExercise {
 
     return '$sets sets × ${durationSeconds}s';
   }
+
   String get restLabel {
-    return restSeconds == 0
-        ? 'No scheduled rest'
-        : '$restSeconds seconds rest';
+    return restSeconds == 0 ? 'No scheduled rest' : '$restSeconds seconds rest';
   }
 }

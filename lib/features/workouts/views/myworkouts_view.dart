@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import 'add_workout_view.dart';
 import '../../../app/theme/colors.dart';
 import '../viewModel/myworkouts_view_model.dart';
@@ -41,9 +42,7 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => const AddWorkoutView(),
-            ),
+            MaterialPageRoute(builder: (context) => const AddWorkoutView()),
           );
         },
         icon: const Icon(Icons.add),

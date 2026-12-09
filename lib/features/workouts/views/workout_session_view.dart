@@ -1,14 +1,18 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
+
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
   const WorkoutSessionView({super.key, required this.workout});
   @override
   State<WorkoutSessionView> createState() => _WorkoutSessionViewState();
 }
+
 class _WorkoutSessionViewState extends State<WorkoutSessionView> {
   int _currentExerciseIndex = 0;
   int _currentSet = 1;
@@ -29,11 +33,13 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       }
     }
   }
+
   @override
   void dispose() {
     _countdownTimer?.cancel();
     super.dispose();
   }
+
   void _startCountdown() {
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -58,6 +64,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       });
     });
   }
+
   void _pauseCountdown() {
     _countdownTimer?.cancel();
     _countdownTimer = null;
@@ -65,6 +72,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _isPaused = true;
     });
   }
+
   void _resumeCountdown() {
     if (_remainingSeconds == null || _remainingSeconds! <= 0) {
       return;
@@ -74,6 +82,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
     });
     _startCountdown();
   }
+
   void _completeCurrentSet() {
     _countdownTimer?.cancel();
     _countdownTimer = null;
@@ -93,6 +102,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _startNextSet();
     }
   }
+
   void _startNextSet() {
     setState(() {
       _currentSet++;
@@ -105,6 +115,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _startCountdown();
     }
   }
+
   void _markExerciseCompleted() {
     _countdownTimer?.cancel();
     _countdownTimer = null;
@@ -115,6 +126,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _remainingSeconds = null;
     });
   }
+
   void _resetCurrentExercise() {
     _currentSet = 1;
     _isPaused = false;
@@ -123,6 +135,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
     _remainingSeconds =
         widget.workout.exercises[_currentExerciseIndex].durationSeconds;
   }
+
   void _moveToNextExercise() {
     _countdownTimer?.cancel();
     _countdownTimer = null;
@@ -140,6 +153,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _startCountdown();
     }
   }
+
   void _moveToPreviousExercise() {
     if (_currentExerciseIndex <= 0) {
       return;
@@ -154,12 +168,14 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       _startCountdown();
     }
   }
+
   String _formatTime(int seconds) {
     final minutes = seconds ~/ 60;
     final remainingSeconds = seconds % 60;
     return '${minutes.toString().padLeft(2, '0')}:'
         '${remainingSeconds.toString().padLeft(2, '0')}';
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,6 +187,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
           : _buildExerciseView(),
     );
   }
+
   Widget _buildExerciseView() {
     final exercises = widget.workout.exercises;
     final exercise = exercises[_currentExerciseIndex];

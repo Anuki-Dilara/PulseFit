@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import '../models/workout.dart';
 
 class WorkoutApiService {
-  static const String baseUrl = 'http://10.0.2.2:5000/api/workouts';
+  static const String baseUrl = 'http://127.0.0.1:5000/api/workouts';
   Future<http.Response> sendRequest(Future<http.Response> request) async {
     try {
       return await request.timeout(const Duration(seconds: 15));

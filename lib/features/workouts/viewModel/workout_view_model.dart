@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
+
 class WorkoutViewModel extends ChangeNotifier {
   WorkoutViewModel(this._repository);
   final WorkoutRepository _repository;
@@ -30,25 +32,30 @@ class WorkoutViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void setSearchQuery(String value) {
     if (_searchQuery == value) return;
 
     _searchQuery = value;
     notifyListeners();
   }
+
   void selectCategory(WorkoutCategory? category) {
     _selectedCategory = category;
     notifyListeners();
   }
+
   void selectDifficulty(WorkoutDifficulty? difficulty) {
     _selectedDifficulty = difficulty;
     notifyListeners();
   }
+
   void clearFilters() {
     _selectedCategory = null;
     _selectedDifficulty = null;
     notifyListeners();
   }
+
   List<Workout> get filteredWorkouts {
     final query = _searchQuery.trim().toLowerCase();
     return _workouts
@@ -68,5 +75,6 @@ class WorkoutViewModel extends ChangeNotifier {
         })
         .toList(growable: false);
   }
+
   int get workoutCount => filteredWorkouts.length;
 }
