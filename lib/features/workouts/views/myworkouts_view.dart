@@ -5,6 +5,7 @@ import 'add_workout_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/myworkouts_view_model.dart';
+import 'workout_details_view.dart';
 
 class MyWorkoutsView extends StatefulWidget {
   const MyWorkoutsView({super.key});
@@ -176,109 +177,122 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
 
   //display one custom workout
   Widget _buildWorkoutCard(Workout workout) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: PulseFitColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PulseFitColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: PulseFitColors.primary.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => WorkoutDetailsView(workout: workout),
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: PulseFitColors.progressBackground,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.fitness_center_rounded,
-                  color: PulseFitColors.secondary,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  workout.name,
-                  style: const TextStyle(
-                    color: PulseFitColors.primary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: PulseFitColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: PulseFitColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: PulseFitColors.primary.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: PulseFitColors.progressBackground,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.fitness_center_rounded,
+                    color: PulseFitColors.secondary,
+                    size: 25,
                   ),
                 ),
-              ),
-              IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AddWorkoutView(workout: workout),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    workout.name,
+                    style: const TextStyle(
+                      color: PulseFitColors.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
-                  );
-                },
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  color: PulseFitColors.secondary,
+                  ),
                 ),
-                tooltip: 'Edit Workout',
-              ),
-              IconButton(
-                onPressed: () {
-                  confirmDeleteWorkout(workout.id, workout.name);
-                },
-                icon: const Icon(
-                  Icons.delete_outline,
-                  color: PulseFitColors.error,
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddWorkoutView(workout: workout),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: PulseFitColors.secondary,
+                  ),
+                  tooltip: 'Edit Workout',
                 ),
-                tooltip: 'Delete Workout',
-              ),
-            ],
-          ),
-          const SizedBox(height: 13),
-          Text(
-            workout.description,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: PulseFitColors.textSecondary,
-              fontSize: 12,
-              height: 1.5,
+                IconButton(
+                  onPressed: () {
+                    confirmDeleteWorkout(workout.id, workout.name);
+                  },
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: PulseFitColors.error,
+                  ),
+                  tooltip: 'Delete Workout',
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 15),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildInformationTag(
-                Icons.category_outlined,
-                workout.category.label,
+            const SizedBox(height: 13),
+            Text(
+              workout.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: PulseFitColors.textSecondary,
+                fontSize: 12,
+                height: 1.5,
               ),
-              _buildInformationTag(Icons.timer_outlined, workout.durationLabel),
-              _buildInformationTag(
-                Icons.signal_cellular_alt,
-                workout.difficulty.label,
-              ),
-              _buildInformationTag(
-                Icons.list_alt,
-                '${workout.exercises.length} exercises',
-              ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(height: 15),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildInformationTag(
+                  Icons.category_outlined,
+                  workout.category.label,
+                ),
+                _buildInformationTag(
+                  Icons.timer_outlined,
+                  workout.durationLabel,
+                ),
+                _buildInformationTag(
+                  Icons.signal_cellular_alt,
+                  workout.difficulty.label,
+                ),
+                _buildInformationTag(
+                  Icons.list_alt,
+                  '${workout.exercises.length} exercises',
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
