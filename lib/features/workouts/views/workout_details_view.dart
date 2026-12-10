@@ -414,20 +414,35 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
-  Widget _buildStartWorkoutButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.icon(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => WorkoutSessionView(workout: workout),
-            ),
-          );
-        },
-        icon: const Icon(Icons.play_arrow),
-        label: const Text('Start Workout'),
+Widget _buildStartWorkoutButton(BuildContext context) {
+  return SizedBox(
+    width: double.infinity,
+    child: FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: PulseFitColors.secondary,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 17),
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
       ),
-    );
-  }
+      onPressed: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => WorkoutSessionView(workout: workout),
+          ),
+        );
+      },
+      icon: const Icon(Icons.play_arrow_rounded, size: 24),
+      label: const Text(
+        'Start Workout',
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  );
+}
 }
