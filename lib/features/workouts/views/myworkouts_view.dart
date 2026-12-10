@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'add_workout_view.dart';
 import '../../../app/theme/colors.dart';
+import '../models/workout.dart';
 import '../viewModel/myworkouts_view_model.dart';
 
 class MyWorkoutsView extends StatefulWidget {
@@ -31,14 +32,44 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
         actions: [
           IconButton(
             onPressed: () {
-              context.read<MyWorkoutsViewModel>().loadWorkouts();
+              viewModel.loadWorkouts();
             },
             icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh Workouts',
           ),
         ],
       ),
-      body: _buildWorkoutList(viewModel),
+      body: RefreshIndicator(
+        onRefresh: viewModel.loadWorkouts,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+          children: [
+            _buildHeaderCard(viewModel.workouts.length),
+            const SizedBox(height: 28),
+
+            if (viewModel.isLoading && viewModel.workouts.isEmpty)
+              _buildLoadingState()
+            else if (viewModel.errorMessage != null &&
+                viewModel.workouts.isEmpty)
+              _buildErrorState(viewModel)
+            else if (viewModel.workouts.isEmpty)
+              _buildEmptyState()
+            else ...[
+              _buildSectionHeading(),
+              const SizedBox(height: 14),
+              ...viewModel.workouts.map(
+                (workout) => _buildWorkoutCard(workout),
+              ),
+            ],
+          ],
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: PulseFitColors.secondary,
+        foregroundColor: Colors.white,
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         onPressed: () {
           Navigator.push(
             context,
@@ -46,12 +77,333 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
           );
         },
         icon: const Icon(Icons.add),
-        label: const Text('Add Workout'),
+        label: const Text(
+          'Add Workout',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
     );
   }
 
-  // show confirmation before deleting workout
+  // Header
+  Widget _buildHeaderCard(int workoutCount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [PulseFitColors.primary, Color(0xFF285D6A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'YOUR PERSONAL ROUTINES',
+                  style: TextStyle(
+                    color: Color(0xFF8DE8C9),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Your Workouts,\nYour Way.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    height: 1.3,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '$workoutCount ${workoutCount == 1 ? 'workout' : 'workouts'} created',
+                  style: const TextStyle(
+                    color: Color(0xFFD5E4E8),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            width: 65,
+            height: 65,
+            decoration: const BoxDecoration(
+              color: Color(0x2624B58A),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.fitness_center_rounded,
+              color: Color(0xFF8DE8C9),
+              size: 34,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeading() {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Created Workouts',
+          style: TextStyle(
+            color: PulseFitColors.primary,
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: 5),
+        Text(
+          'Manage your personal exercise routines.',
+          style: TextStyle(color: PulseFitColors.textSecondary, fontSize: 13),
+        ),
+      ],
+    );
+  }
+
+  //display one custom workout
+  Widget _buildWorkoutCard(Workout workout) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PulseFitColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: PulseFitColors.primary.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: PulseFitColors.progressBackground,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.fitness_center_rounded,
+                  color: PulseFitColors.secondary,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  workout.name,
+                  style: const TextStyle(
+                    color: PulseFitColors.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => AddWorkoutView(workout: workout),
+                    ),
+                  );
+                },
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: PulseFitColors.secondary,
+                ),
+                tooltip: 'Edit Workout',
+              ),
+              IconButton(
+                onPressed: () {
+                  confirmDeleteWorkout(workout.id, workout.name);
+                },
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: PulseFitColors.error,
+                ),
+                tooltip: 'Delete Workout',
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          Text(
+            workout.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 15),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _buildInformationTag(
+                Icons.category_outlined,
+                workout.category.label,
+              ),
+              _buildInformationTag(Icons.timer_outlined, workout.durationLabel),
+              _buildInformationTag(
+                Icons.signal_cellular_alt,
+                workout.difficulty.label,
+              ),
+              _buildInformationTag(
+                Icons.list_alt,
+                '${workout.exercises.length} exercises',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  //workout card's small information tags
+  Widget _buildInformationTag(IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      decoration: BoxDecoration(
+        color: PulseFitColors.background,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: PulseFitColors.secondary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return const Padding(
+      padding: EdgeInsets.all(35),
+      child: Center(
+        child: CircularProgressIndicator(color: PulseFitColors.secondary),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(25),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: const Column(
+        children: [
+          Icon(
+            Icons.fitness_center_rounded,
+            size: 48,
+            color: PulseFitColors.secondary,
+          ),
+          SizedBox(height: 14),
+          Text(
+            'No custom workouts yet',
+            style: TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Start creating your own workout routines. Your saved workouts will appear here.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(MyWorkoutsViewModel viewModel) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.cloud_off_outlined,
+            color: PulseFitColors.error,
+            size: 45,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Unable to load workouts',
+            style: TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            viewModel.errorMessage!,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: viewModel.loadWorkouts,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try Again'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  //delete confirmation show
   Future<void> confirmDeleteWorkout(String id, String name) async {
     final shouldDelete = await showDialog<bool>(
       context: context,
@@ -66,7 +418,10 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
               },
               child: const Text('Cancel'),
             ),
-            ElevatedButton(
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: PulseFitColors.error,
+              ),
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
@@ -89,122 +444,6 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
               ? '$name deleted successfully.'
               : viewModel.errorMessage ?? 'Unable to delete workout.',
         ),
-      ),
-    );
-  }
-
-  Widget _buildWorkoutList(MyWorkoutsViewModel viewModel) {
-    if (viewModel.isLoading && viewModel.workouts.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (viewModel.errorMessage != null && viewModel.workouts.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 45,
-                color: PulseFitColors.error,
-              ),
-              const SizedBox(height: 12),
-              Text(viewModel.errorMessage!, textAlign: TextAlign.center),
-              const SizedBox(height: 15),
-              ElevatedButton(
-                onPressed: viewModel.loadWorkouts,
-                child: const Text('Try Again'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    if (viewModel.workouts.isEmpty) {
-      return const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.fitness_center,
-              size: 55,
-              color: PulseFitColors.secondary,
-            ),
-            SizedBox(height: 15),
-            Text(
-              'No custom workouts yet.',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: PulseFitColors.primary,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Your created workouts will appear here.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: PulseFitColors.textSecondary),
-            ),
-          ],
-        ),
-      );
-    }
-    return RefreshIndicator(
-      onRefresh: viewModel.loadWorkouts,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.workouts.length,
-        itemBuilder: (context, index) {
-          final workout = viewModel.workouts[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.fitness_center)),
-
-              title: Text(
-                workout.name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(
-                '${workout.category.label} • '
-                '${workout.durationLabel} • '
-                '${workout.difficulty.label}',
-              ),
-
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Edit workout
-                  IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              AddWorkoutView(workout: workout),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.edit),
-                    tooltip: 'Edit Workout',
-                  ),
-                  // Delete workout
-                  IconButton(
-                    onPressed: () {
-                      confirmDeleteWorkout(workout.id, workout.name);
-                    },
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: PulseFitColors.error,
-                    ),
-                    tooltip: 'Delete Workout',
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
