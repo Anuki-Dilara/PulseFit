@@ -285,55 +285,86 @@ class WorkoutDetailsView extends StatelessWidget {
           'Exercises (${workout.exercises.length})',
           style: const TextStyle(
             color: PulseFitColors.primary,
-            fontSize: 18,
+            fontSize: 19,
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 5),
+        const Text(
+          'Follow each exercise to complete your workout.',
+          style: TextStyle(color: PulseFitColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 16),
         ...workout.exercises.asMap().entries.map((entry) {
-          final index = entry.key + 1;
+          final index = entry.key;
           final exercise = entry.value;
           return Container(
             width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(17),
             decoration: BoxDecoration(
               color: PulseFitColors.surface,
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(color: PulseFitColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: PulseFitColors.primary.withValues(alpha: 0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 17,
-                      backgroundColor: PulseFitColors.secondary.withValues(
-                        alpha: 0.15,
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: PulseFitColors.progressBackground,
+                        borderRadius: BorderRadius.circular(13),
                       ),
+                      alignment: Alignment.center,
                       child: Text(
-                        '$index',
+                        (index + 1).toString().padLeft(2, '0'),
                         style: const TextStyle(
                           color: PulseFitColors.secondary,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 13),
                     Expanded(
-                      child: Text(
-                        exercise.name,
-                        style: const TextStyle(
-                          color: PulseFitColors.primary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'EXERCISE ${index + 1}',
+                            style: const TextStyle(
+                              color: PulseFitColors.secondary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            exercise.name,
+                            style: const TextStyle(
+                              color: PulseFitColors.primary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 15),
                 Text(
                   exercise.description,
                   style: const TextStyle(
@@ -342,7 +373,7 @@ class WorkoutDetailsView extends StatelessWidget {
                     height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 15),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -361,25 +392,28 @@ class WorkoutDetailsView extends StatelessWidget {
 
   Widget _buildExerciseTag(IconData icon, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
         color: PulseFitColors.background,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: PulseFitColors.secondary),
-          const SizedBox(width: 6),
+          Icon(icon, size: 15, color: PulseFitColors.secondary),
+          const SizedBox(width: 7),
           Text(
             label,
-            style: const TextStyle(color: PulseFitColors.primary, fontSize: 11),
+            style: const TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
     );
   }
-
   Widget _buildStartWorkoutButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
