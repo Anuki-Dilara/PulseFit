@@ -1,7 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/colors.dart';
 class DashboardView extends StatelessWidget {
-  const DashboardView({super.key});
+  final VoidCallback? onWorkoutsTap;
+  final VoidCallback? onGoalsTap;
+  final VoidCallback? onMyWorkoutsTap;
+  const DashboardView({
+    super.key,
+    this.onWorkoutsTap,
+    this.onGoalsTap,
+    this.onMyWorkoutsTap,
+  });
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -186,23 +194,31 @@ class DashboardView extends StatelessWidget {
     );
   }
   Widget _buildFeatureCards(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _buildFeatureCard(
-            icon: Icons.fitness_center,
-            title: 'Workouts',
-            description: 'Explore exercise routines',
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _buildFeatureCard(
+                icon: Icons.fitness_center,
+                title: 'Workouts',
+                description: 'Explore exercise routines',
+                onTap: onWorkoutsTap,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildFeatureCard(
+                icon: Icons.flag_outlined,
+                title: 'Fitness Goals',
+                description: 'Set personal targets',
+                onTap: onGoalsTap,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildFeatureCard(
-            icon: Icons.flag_outlined,
-            title: 'Fitness Goals',
-            description: 'Set personal targets',
-          ),
-        ),
+        const SizedBox(height: 12),
+        _buildMyWorkoutsCard(),
       ],
     );
   }
@@ -210,37 +226,102 @@ class DashboardView extends StatelessWidget {
     required IconData icon,
     required String title,
     required String description,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: PulseFitColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: PulseFitColors.border),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: PulseFitColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: PulseFitColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 26, color: PulseFitColors.secondary),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: PulseFitColors.primary,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              description,
+              style: const TextStyle(
+                fontSize: 11,
+                height: 1.4,
+                color: PulseFitColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 26, color: PulseFitColors.secondary),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: PulseFitColors.primary,
+    );
+  }
+  Widget _buildMyWorkoutsCard() {
+    return InkWell(
+      onTap: onMyWorkoutsTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: PulseFitColors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: PulseFitColors.border),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 45,
+              height: 45,
+              decoration: BoxDecoration(
+                color: PulseFitColors.progressBackground,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: const Icon(
+                Icons.library_add_check,
+                color: PulseFitColors.secondary,
+                size: 25,
+              ),
             ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            description,
-            style: const TextStyle(
-              fontSize: 11,
-              height: 1.4,
-              color: PulseFitColors.textSecondary,
+            const SizedBox(width: 13),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'My Workouts',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: PulseFitColors.primary,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Create and manage your own routines',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: PulseFitColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const Icon(
+              Icons.arrow_forward_rounded,
+              color: PulseFitColors.secondary,
+            ),
+          ],
+        ),
       ),
     );
   }

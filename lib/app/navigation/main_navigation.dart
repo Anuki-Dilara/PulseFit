@@ -1,53 +1,56 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../theme/colors.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/workouts/views/workout_library_view.dart';
-
+import '../../features/workouts/views/myworkouts_view.dart';
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
-
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
-
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
-
-  static const List<Widget> _pages = [
-    DashboardView(),
-    WorkoutLibraryView(),
-    _NavigationPlaceholder(
-      title: 'Activity',
-      description: 'Track your daily fitness activities.',
-      icon: Icons.directions_run,
-    ),
-    _NavigationPlaceholder(
-      title: 'Fitness Goals',
-      description: 'Set and monitor your personal fitness goals.',
-      icon: Icons.flag_outlined,
-    ),
-    _NavigationPlaceholder(
-      title: 'Progress',
-      description: 'Review your fitness progress and achievements.',
-      icon: Icons.bar_chart,
-    ),
-  ];
-
+  void _selectTab(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
   @override
   Widget build(BuildContext context) {
+    final List<Widget> pages = [
+      DashboardView(
+        onWorkoutsTap: () => _selectTab(1),
+        onGoalsTap: () => _selectTab(3),
+        onMyWorkoutsTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MyWorkoutsView()),
+          );
+        },
+      ),
+      const WorkoutLibraryView(),
+      const _NavigationPlaceholder(
+        title: 'Activity',
+        description: 'Track your daily fitness activities.',
+        icon: Icons.directions_run,
+      ),
+      const _NavigationPlaceholder(
+        title: 'Fitness Goals',
+        description: 'Set and monitor your personal fitness goals.',
+        icon: Icons.flag_outlined,
+      ),
+      const _NavigationPlaceholder(
+        title: 'Progress',
+        description: 'Review your fitness progress and achievements.',
+        icon: Icons.bar_chart,
+      ),
+    ];
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(index: _selectedIndex, children: _pages),
+        child: IndexedStack(index: _selectedIndex, children: pages),
       ),
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -79,18 +82,15 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 }
-
 class _NavigationPlaceholder extends StatelessWidget {
   final String title;
   final String description;
   final IconData icon;
-
   const _NavigationPlaceholder({
     required this.title,
     required this.description,
     required this.icon,
   });
-
   @override
   Widget build(BuildContext context) {
     return Center(
