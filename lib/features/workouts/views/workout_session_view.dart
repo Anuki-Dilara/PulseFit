@@ -305,32 +305,58 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: PulseFitColors.surface,
+        color: _isResting
+            ? PulseFitColors.progressBackground
+            : PulseFitColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PulseFitColors.border),
+        border: Border.all(
+          color: _isResting
+              ? PulseFitColors.secondary.withValues(alpha: 0.35)
+              : PulseFitColors.border,
+        ),
       ),
       child: Column(
         children: [
-          Text(
-            _isResting ? 'Rest Countdown' : 'Exercise Countdown',
-            style: const TextStyle(
-              color: PulseFitColors.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                _isResting
+                    ? Icons.self_improvement_rounded
+                    : Icons.timer_outlined,
+                color: PulseFitColors.secondary,
+                size: 21,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                _isResting ? 'REST & RECOVER' : 'EXERCISE COUNTDOWN',
+                style: const TextStyle(
+                  color: PulseFitColors.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Text(
             _formatTime(_remainingSeconds ?? 0),
-            style: const TextStyle(
-              color: PulseFitColors.secondary,
-              fontSize: 42,
+            style: TextStyle(
+              color: _isResting
+                  ? PulseFitColors.primary
+                  : PulseFitColors.secondary,
+              fontSize: 44,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            _isPaused ? 'Timer paused' : 'Timer running',
+            _isPaused
+                ? 'Timer paused'
+                : _isResting
+                ? 'Take a moment to recover'
+                : 'Keep moving at a steady pace',
             style: const TextStyle(
               color: PulseFitColors.textSecondary,
               fontSize: 12,
