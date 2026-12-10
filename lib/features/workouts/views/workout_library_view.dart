@@ -5,7 +5,6 @@ import 'workout_details_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/workout_view_model.dart';
-import 'myworkouts_view.dart';
 
 class WorkoutLibraryView extends StatefulWidget {
   const WorkoutLibraryView({super.key});
@@ -32,29 +31,7 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
       padding: const EdgeInsets.all(20),
       children: [
         _buildHeading(context),
-        const SizedBox(height: 15),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: PulseFitColors.secondary,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const MyWorkoutsView()),
-              );
-            },
-            icon: const Icon(Icons.my_library_add),
-            label: const Text('My Workouts'),
-          ),
-        ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
         _buildSearchField(viewModel),
         const SizedBox(height: 24),
         _buildSectionTitle('Workout Categories'),
