@@ -36,32 +36,75 @@ class WorkoutDetailsView extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: PulseFitColors.primary,
-        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [PulseFitColors.primary, Color(0xFF285D6A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          const Icon(Icons.fitness_center, color: Color(0xFF8DE8C9), size: 42),
-
-          const SizedBox(height: 20),
-
-          Text(
-            workout.name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
+          const Positioned(
+            right: 0,
+            top: 0,
+            child: Icon(
+              Icons.fitness_center_rounded,
+              color: Color(0x268DE8C9),
+              size: 95,
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            workout.category.label,
-            style: const TextStyle(
-              color: Color(0xFF8DE8C9),
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0x2624B58A),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'WORKOUT OVERVIEW',
+                  style: TextStyle(
+                    color: Color(0xFF8DE8C9),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Text(
+                workout.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.category_outlined,
+                    color: Color(0xFF8DE8C9),
+                    size: 17,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    workout.category.label,
+                    style: const TextStyle(
+                      color: Color(0xFF8DE8C9),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
