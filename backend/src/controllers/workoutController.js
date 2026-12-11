@@ -8,6 +8,7 @@ const allowedFields = [
   'difficulty',
   'equipment',
   'exercises',
+  'clientId',
 ];
 const getWorkoutData = (body) => {
   const workoutData = {};
@@ -49,13 +50,52 @@ const createWorkout = async (req, res) => {
         message: 'A valid workout object is required.',
       });
     }
+
     const workoutData = getWorkoutData(req.body);
-    const workout = await Workout.create(workoutData);
-    return res.status(201).json({
-      success: true,
-      message: 'Workout created successfully.',
-      data: workout,
-    });
+    const clientId =
+      typeof req.body.clientId === 'string'
+        ? req.body.clientId.trim()
+        : '';
+
+    // Check whether this offline workout was already uploaded.
+    if (clientId) {
+      const existingWorkout = await Workout.findOne({ clientId });
+
+      if (existingWorkout) {
+        return res.status(200).json({
+          success: true,
+          message: 'Workout was already synchronised.',
+          data: existingWorkout,
+        });
+      }
+
+      workoutData.clientId = clientId;
+    }
+
+    try {
+      const workout = await Workout.create(workoutData);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Workout created successfully.',
+        data: workout,
+      });
+    } catch (error) {
+      // Handle two upload requests arriving at nearly the same time.
+      if (error.code === 11000 && clientId) {
+        const existingWorkout = await Workout.findOne({ clientId });
+
+        if (existingWorkout) {
+          return res.status(200).json({
+            success: true,
+            message: 'Workout was already synchronised.',
+            data: existingWorkout,
+          });
+        }
+      }
+
+      throw error;
+    }
   } catch (error) {
     return handleControllerError(res, error);
   }
@@ -112,6 +152,7 @@ const updateWorkout = async (req, res) => {
       });
     }
     const workoutData = getWorkoutData(req.body);
+    delete workoutData.clientId;
     if (Object.keys(workoutData).length === 0) {
       return res.status(400).json({
         success: false,

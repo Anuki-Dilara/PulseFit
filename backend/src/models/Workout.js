@@ -96,6 +96,11 @@ const workoutSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    clientId: {
+      type: String,
+      trim: true,
+      immutable: true,
+    },
     exercises: {
       type: [exerciseSchema],
       default: [],
@@ -108,6 +113,11 @@ const workoutSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
+);
+//prevent same locally created workout from uploaded twice
+workoutSchema.index(
+  { clientId: 1 },
+  { unique: true, sparse: true }
 );
 const Workout = mongoose.model('Workout', workoutSchema);
 module.exports = Workout;
