@@ -1,12 +1,16 @@
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
 import '../services/workout_api_service.dart';
+import '../services/workout_local_database.dart';
 
 class WorkoutRepository {
-  WorkoutRepository({WorkoutApiService? apiService})
-    : _apiService = apiService ?? WorkoutApiService();
-
+  WorkoutRepository({
+    WorkoutApiService? apiService,
+    WorkoutLocalDatabase? localDatabase,
+  }) : _apiService = apiService ?? WorkoutApiService(),
+       _localDatabase = localDatabase ?? WorkoutLocalDatabase.instance;
   final WorkoutApiService _apiService;
+  final WorkoutLocalDatabase _localDatabase;
   final List<Workout> _workouts = const [
     Workout(
       id: 'workout_001',
@@ -51,7 +55,6 @@ class WorkoutRepository {
         ),
       ],
     ),
-
     Workout(
       id: 'workout_002',
       name: 'Cardio Starter',
@@ -182,27 +185,153 @@ class WorkoutRepository {
       ],
     ),
   ];
+  //return the predefined workouts
   Future<List<Workout>> getWorkouts() async {
     return List<Workout>.unmodifiable(_workouts);
   }
 
+  // Load custom workouts and synchronise pending changes
   Future<List<Workout>> getCustomWorkouts() async {
-    return await _apiService.getWorkouts();
+    try {
+      final isOnline = await _synchronizePendingChanges();
+      if (!isOnline) {
+        final savedWorkouts = await _localDatabase.getCustomWorkouts();
+        if (savedWorkouts.isNotEmpty) {
+          return savedWorkouts;
+        }
+        throw Exception('No saved custom workouts are available offline.');
+      }
+      final onlineWorkouts = await _apiService.getWorkouts();
+      await _localDatabase.cacheServerWorkouts(onlineWorkouts);
+      return await _localDatabase.getCustomWorkouts();
+    } catch (error) {
+      // Use previously saved workouts when server unavailable
+      final savedWorkouts = await _localDatabase.getCustomWorkouts();
+      if (savedWorkouts.isNotEmpty) {
+        return savedWorkouts;
+      }
+      rethrow;
+    }
   }
 
+  // Create custom workout
   Future<Workout> createCustomWorkout(Workout workout) async {
-    return await _apiService.createWorkout(workout);
+    try {
+      final createdWorkout = await _apiService.createWorkout(workout);
+      await _localDatabase.saveWorkout(createdWorkout, syncStatus: 'synced');
+      return createdWorkout;
+    } catch (error) {
+      if (!_isConnectionError(error)) {
+        rethrow;
+      }
+      // Save the new workout locally until it uploaded
+      await _localDatabase.saveWorkout(workout, syncStatus: 'create');
+      return workout;
+    }
   }
 
+  // Update custom workout
   Future<Workout> updateCustomWorkout(String id, Workout workout) async {
-    return await _apiService.updateWorkout(id, workout);
+    try {
+      final updatedWorkout = await _apiService.updateWorkout(id, workout);
+      await _localDatabase.saveWorkout(updatedWorkout, syncStatus: 'synced');
+      return updatedWorkout;
+    } catch (error) {
+      if (!_isConnectionError(error)) {
+        rethrow;
+      }
+      // Keep the updated workout locally until synchronisation
+      await _localDatabase.saveWorkout(workout, syncStatus: 'update');
+      return workout;
+    }
   }
 
+  // Delete custom workout
   Future<void> deleteCustomWorkout(String id) async {
-    await _apiService.deleteWorkout(id);
+    try {
+      await _apiService.deleteWorkout(id);
+      await _localDatabase.markWorkoutForDeletion(id);
+      await _localDatabase.removeSyncedDeletion(id);
+    } catch (error) {
+      if (!_isConnectionError(error)) {
+        rethrow;
+      }
+      await _localDatabase.markWorkoutForDeletion(id);
+    }
   }
 
+  //find custom workout, using SQLite when offline
   Future<Workout> getCustomWorkoutById(String id) async {
-    return await _apiService.getWorkoutById(id);
+    try {
+      final workout = await _apiService.getWorkoutById(id);
+      await _localDatabase.saveWorkout(workout, syncStatus: 'synced');
+      return workout;
+    } catch (error) {
+      if (!_isConnectionError(error)) {
+        rethrow;
+      }
+      final savedWorkouts = await _localDatabase.getCustomWorkouts();
+      for (final workout in savedWorkouts) {
+        if (workout.id == id) {
+          return workout;
+        }
+      }
+      throw Exception('This workout is not saved on this device.');
+    }
+  }
+
+  // Synchronise local created workouts
+  Future<bool> _synchronizePendingChanges() async {
+    final pendingChanges = await _localDatabase.getPendingChanges();
+    for (final change in pendingChanges) {
+      try {
+        switch (change.action) {
+          case 'create':
+            final createdWorkout = await _apiService.createWorkout(
+              change.workout,
+            );
+            await _localDatabase.markWorkoutAsSynced(
+              change.workout.id,
+              createdWorkout,
+            );
+            break;
+          case 'update':
+            final updatedWorkout = await _apiService.updateWorkout(
+              change.workout.id,
+              change.workout,
+            );
+            await _localDatabase.markWorkoutAsSynced(
+              change.workout.id,
+              updatedWorkout,
+            );
+            break;
+          case 'delete':
+            await _apiService.deleteWorkout(change.workout.id);
+            await _localDatabase.removeSyncedDeletion(change.workout.id);
+            break;
+
+          default:
+            break;
+        }
+      } catch (error) {
+        if (_isConnectionError(error)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  //Identify temporary connection, server errors
+  bool _isConnectionError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('cannot connect to the server') ||
+        message.contains('request timed out') ||
+        message.contains('socketexception') ||
+        message.contains('failed host lookup') ||
+        message.contains('connection refused') ||
+        message.contains('connection reset') ||
+        message.contains('network is unreachable') ||
+        RegExp(r'status 5\d\d').hasMatch(message);
   }
 }
