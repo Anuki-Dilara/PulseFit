@@ -16,7 +16,13 @@ class WorkoutApiService {
         'Cannot connect to the server. Check your internet connection.',
       );
     } on TimeoutException {
-      throw Exception('Request timed out. Please try again.');
+      throw Exception(
+        'Cannot connect to the server. Check your internet connection.',
+      );
+    } on http.ClientException {
+      throw Exception(
+        'Cannot connect to the server. Check your internet connection.',
+      );
     }
   }
 
