@@ -3,6 +3,8 @@ import '../models/workout_exercise.dart';
 import '../services/workout_api_service.dart';
 import '../services/workout_local_database.dart';
 
+import 'package:flutter/foundation.dart';
+
 class WorkoutRepository {
   WorkoutRepository({
     WorkoutApiService? apiService,
@@ -281,7 +283,7 @@ class WorkoutRepository {
   }
 
   // Synchronise local created workouts
-  Future<bool> _synchronizePendingChanges() async {
+  /* Future<bool> _synchronizePendingChanges() async {
     final pendingChanges = await _localDatabase.getPendingChanges();
     for (final change in pendingChanges) {
       try {
@@ -319,6 +321,56 @@ class WorkoutRepository {
         }
       }
     }
+    return true;
+  }*/
+
+  Future<bool> _synchronizePendingChanges() async {
+    final pendingChanges = await _localDatabase.getPendingChanges();
+    for (final change in pendingChanges) {
+      try {
+        switch (change.action) {
+          case 'create':
+            final createdWorkout = await _apiService.createWorkout(
+              change.workout,
+            );
+            await _localDatabase.markWorkoutAsSynced(
+              change.workout.id,
+              createdWorkout,
+            );
+            break;
+
+          case 'update':
+            final updatedWorkout = await _apiService.updateWorkout(
+              change.workout.id,
+              change.workout,
+            );
+
+            await _localDatabase.markWorkoutAsSynced(
+              change.workout.id,
+              updatedWorkout,
+            );
+            break;
+
+          case 'delete':
+            await _apiService.deleteWorkout(change.workout.id);
+
+            await _localDatabase.removeSyncedDeletion(change.workout.id);
+            break;
+
+          default:
+            break;
+        }
+      } catch (error, stackTrace) {
+        debugPrint(
+          'WORKOUT SYNC FAILED: ${change.action} - '
+          '${change.workout.name}',
+        );
+        debugPrint('Error: $error');
+        debugPrintStack(stackTrace: stackTrace);
+        return false;
+      }
+    }
+
     return true;
   }
 
