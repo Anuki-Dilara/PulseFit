@@ -83,15 +83,18 @@ class WorkoutApiService {
       http.post(
         Uri.parse(baseUrl),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(workout.toJson()),
+        body: jsonEncode({...workout.toJson(), 'clientId': workout.id}),
       ),
     );
-    if (response.statusCode == 201) {
+    //server returns 201 for a new workout
+    // and 200 when the workout was already uploaded
+    if (response.statusCode == 201 || response.statusCode == 200) {
       final data = decodeResponse(response.body);
 
       if (data['success'] != true || data['data'] is! Map) {
         throw Exception('Invalid workout response.');
       }
+
       return Workout.fromJson(Map<String, dynamic>.from(data['data'] as Map));
     } else {
       throw Exception(getErrorMessage(response));
