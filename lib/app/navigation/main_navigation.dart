@@ -4,6 +4,7 @@ import '../theme/colors.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/workouts/views/workout_library_view.dart';
 import '../../features/workouts/views/myworkouts_view.dart';
+import '../../features/activity/views/activity_view.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -32,11 +33,7 @@ class _MainNavigationState extends State<MainNavigation> {
         },
       ),
       const WorkoutLibraryView(),
-      const _NavigationPlaceholder(
-        title: 'Activity',
-        description: 'Track your daily fitness activities.',
-        icon: Icons.directions_run,
-      ),
+      const ActivityView(),
       const _NavigationPlaceholder(
         title: 'Fitness Goals',
         description: 'Set and monitor your personal fitness goals.',

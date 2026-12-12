@@ -6,6 +6,8 @@ import 'app/theme/theme.dart';
 import 'features/workouts/repositories/workout_repository.dart';
 import 'features/workouts/viewModel/workout_view_model.dart';
 import 'features/workouts/viewModel/myworkouts_view_model.dart';
+import 'features/activity/repositories/activity_repository.dart';
+import 'features/activity/viewModel/activity_view_model.dart';
 
 void main() {
   runApp(
@@ -16,6 +18,9 @@ void main() {
         ),
         ChangeNotifierProvider<MyWorkoutsViewModel>(
           create: (_) => MyWorkoutsViewModel(WorkoutRepository()),
+        ),
+        ChangeNotifierProvider<ActivityViewModel>(
+          create: (_) => ActivityViewModel(ActivityRepository()),
         ),
       ],
       child: const PulseFitApp(),
