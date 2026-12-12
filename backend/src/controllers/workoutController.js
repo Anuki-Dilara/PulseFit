@@ -180,22 +180,21 @@ const updateWorkout = async (req, res) => {
 const deleteWorkout = async (req, res) => {
   try {
     const { id } = req.params;
+
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid workout ID.',
       });
     }
+
     const workout = await Workout.findByIdAndDelete(id);
-    if (!workout) {
-      return res.status(404).json({
-        success: false,
-        message: 'Workout not found.',
-      });
-    }
+
     return res.status(200).json({
       success: true,
-      message: 'Workout deleted successfully.',
+      message: workout
+        ? 'Workout deleted successfully.'
+        : 'Workout was already deleted.',
     });
   } catch (error) {
     return handleControllerError(res, error);
