@@ -10,6 +10,29 @@ class ActivityViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   List<WorkoutSessionRecord> get sessions => _sessions;
+  // Get completed workouts from today.
+  List<WorkoutSessionRecord> get todaySessions {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final tomorrow = todayStart.add(const Duration(days: 1));
+    final todayWorkouts = _sessions.where((session) {
+      final completedAt = session.completedAt.toLocal();
+
+      return !completedAt.isBefore(todayStart) &&
+          completedAt.isBefore(tomorrow);
+    }).toList();
+    todayWorkouts.sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return todayWorkouts;
+  }
+
+  // Calculate today's total workout duration
+  int get todayDurationSeconds {
+    return todaySessions.fold(
+      0,
+      (total, session) => total + session.durationSeconds,
+    );
+  }
+
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   // Total number of completed workout sessions

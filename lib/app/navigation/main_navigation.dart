@@ -29,6 +29,9 @@ class _MainNavigationState extends State<MainNavigation> {
     });
     // Automatically refresh the selected screen.
     switch (index) {
+      case 0:
+        unawaited(context.read<ActivityViewModel>().refreshHistory());
+        break;
       case 2:
         // Activity tab
         unawaited(context.read<ActivityViewModel>().refreshHistory());

@@ -2,6 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/colors.dart';
 
+import 'package:provider/provider.dart';
+
+import '../../activity/viewModel/activity_view_model.dart';
+import '../../workouts/models/workout_session_record.dart';
+
 class DashboardView extends StatelessWidget {
   final VoidCallback? onWorkoutsTap;
   final VoidCallback? onGoalsTap;
@@ -25,7 +30,7 @@ class DashboardView extends StatelessWidget {
         const SizedBox(height: 28),
         _buildSectionTitle('Today\'s Activity'),
         const SizedBox(height: 12),
-        _buildActivityEmptyState(),
+        _buildTodayActivity(),
         const SizedBox(height: 28),
         _buildSectionTitle('Your Fitness Journey'),
         const SizedBox(height: 12),
@@ -199,6 +204,170 @@ class DashboardView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // Display actual completed workouts from today's history.
+  Widget _buildTodayActivity() {
+    return Consumer<ActivityViewModel>(
+      builder: (context, viewModel, child) {
+        if (viewModel.isLoading && viewModel.sessions.isEmpty) {
+          return const SizedBox(
+            height: 100,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (viewModel.errorMessage != null && viewModel.sessions.isEmpty) {
+          return Text(
+            'Unable to load today\'s activity.',
+            style: const TextStyle(color: PulseFitColors.textSecondary),
+          );
+        }
+
+        final todaySessions = viewModel.todaySessions;
+
+        if (todaySessions.isEmpty) {
+          return _buildActivityEmptyState();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Today's workout summary.
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: PulseFitColors.progressBackground,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.today_rounded,
+                    color: PulseFitColors.secondary,
+                    size: 27,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${todaySessions.length} '
+                          '${todaySessions.length == 1 ? 'workout' : 'workouts'} completed today',
+                          style: const TextStyle(
+                            color: PulseFitColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Total time: ${_formatActivityDuration(viewModel.todayDurationSeconds)}',
+                          style: const TextStyle(
+                            color: PulseFitColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // Show today's completed workouts.
+            ...todaySessions.take(3).map(_buildTodayWorkoutCard),
+
+            if (todaySessions.length > 3)
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(
+                  '+ ${todaySessions.length - 3} more completed workouts',
+                  style: const TextStyle(
+                    color: PulseFitColors.secondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Individual completed workout card.
+  Widget _buildTodayWorkoutCard(WorkoutSessionRecord session) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PulseFitColors.surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: PulseFitColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.check_circle_rounded,
+            color: PulseFitColors.secondary,
+            size: 23,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  session.workoutName,
+                  style: const TextStyle(
+                    color: PulseFitColors.primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  session.category.label,
+                  style: const TextStyle(
+                    color: PulseFitColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            session.durationLabel,
+            style: const TextStyle(
+              color: PulseFitColors.secondary,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Format workout duration.
+  String _formatActivityDuration(int seconds) {
+    final hours = seconds ~/ 3600;
+    final minutes = (seconds % 3600) ~/ 60;
+
+    if (hours > 0) {
+      return '${hours}h ${minutes}m';
+    }
+
+    if (minutes > 0) {
+      return '$minutes minutes';
+    }
+
+    return '$seconds seconds';
   }
 
   Widget _buildFeatureCards(BuildContext context) {
