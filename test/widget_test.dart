@@ -7,10 +7,21 @@ import 'package:pulsefit/features/workouts/models/workout_session_record.dart';
 import 'package:pulsefit/features/workouts/repositories/workout_repository.dart';
 import 'package:pulsefit/features/workouts/viewModel/workout_view_model.dart';
 import 'package:pulsefit/main.dart';
+import 'package:pulsefit/features/goals/repositories/goal_repository.dart';
+import 'package:pulsefit/features/goals/viewModel/goals_view_model.dart';
 
 // Use a fake repository so widget tests do not require SQLite.
 class FakeActivityRepository extends ActivityRepository {
   FakeActivityRepository() : super();
+
+  @override
+  Future<List<WorkoutSessionRecord>> getWorkoutHistory() async {
+    return [];
+  }
+}
+
+class FakeGoalRepository extends GoalRepository {
+  FakeGoalRepository() : super();
 
   @override
   Future<List<WorkoutSessionRecord>> getWorkoutHistory() async {
@@ -28,6 +39,9 @@ void main() {
           ),
           ChangeNotifierProvider<ActivityViewModel>(
             create: (_) => ActivityViewModel(FakeActivityRepository()),
+          ),
+          ChangeNotifierProvider<GoalsViewModel>(
+            create: (_) => GoalsViewModel(FakeGoalRepository()),
           ),
         ],
         child: const PulseFitApp(),

@@ -1,14 +1,16 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../../app/theme/colors.dart';
 import '../models/fitness_goal.dart';
 import '../viewModel/goals_view_model.dart';
+
 class GoalsView extends StatefulWidget {
   const GoalsView({super.key});
   @override
   State<GoalsView> createState() => _GoalsViewState();
 }
+
 class _GoalsViewState extends State<GoalsView> {
   @override
   void initState() {
@@ -20,6 +22,7 @@ class _GoalsViewState extends State<GoalsView> {
       }
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<GoalsViewModel>(
@@ -51,9 +54,7 @@ class _GoalsViewState extends State<GoalsView> {
                 if (viewModel.isLoading && viewModel.goals.isEmpty)
                   const SizedBox(
                     height: 180,
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   )
                 else if (viewModel.errorMessage != null &&
                     viewModel.goals.isEmpty)
@@ -71,6 +72,7 @@ class _GoalsViewState extends State<GoalsView> {
       },
     );
   }
+
   Widget _buildWelcomeSection() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,6 +98,7 @@ class _GoalsViewState extends State<GoalsView> {
       ],
     );
   }
+
   Widget _buildGoalInformation() {
     return Container(
       padding: const EdgeInsets.all(17),
@@ -105,11 +108,7 @@ class _GoalsViewState extends State<GoalsView> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.flag_rounded,
-            color: Color(0xFF8DE8C9),
-            size: 32,
-          ),
+          Icon(Icons.flag_rounded, color: Color(0xFF8DE8C9), size: 32),
           SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -140,9 +139,9 @@ class _GoalsViewState extends State<GoalsView> {
       ),
     );
   }
+
   Widget _buildGoalCard(FitnessGoal goal) {
-    final isWorkoutGoal =
-        goal.type == FitnessGoalType.weeklyWorkoutCount;
+    final isWorkoutGoal = goal.type == FitnessGoalType.weeklyWorkoutCount;
     final icon = isWorkoutGoal
         ? Icons.fitness_center_rounded
         : Icons.timer_outlined;
@@ -170,11 +169,7 @@ class _GoalsViewState extends State<GoalsView> {
                   color: PulseFitColors.progressBackground,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(
-                  icon,
-                  color: PulseFitColors.secondary,
-                  size: 25,
-                ),
+                child: Icon(icon, color: PulseFitColors.secondary, size: 25),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -241,7 +236,7 @@ class _GoalsViewState extends State<GoalsView> {
             goal.isCompleted
                 ? 'Weekly target achieved! Great work!'
                 : '${goal.remainingValue} ${goal.unit} '
-                    'remaining to reach your target.',
+                      'remaining to reach your target.',
             style: TextStyle(
               color: goal.isCompleted
                   ? PulseFitColors.secondary
@@ -254,6 +249,7 @@ class _GoalsViewState extends State<GoalsView> {
       ),
     );
   }
+
   Widget _buildMotivationCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -289,18 +285,12 @@ class _GoalsViewState extends State<GoalsView> {
   Widget _buildErrorState(GoalsViewModel viewModel) {
     return Column(
       children: [
-        const Icon(
-          Icons.error_outline,
-          color: Colors.red,
-          size: 42,
-        ),
+        const Icon(Icons.error_outline, color: Colors.red, size: 42),
         const SizedBox(height: 12),
         Text(
           viewModel.errorMessage!,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: PulseFitColors.textSecondary,
-          ),
+          style: const TextStyle(color: PulseFitColors.textSecondary),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(

@@ -8,6 +8,8 @@ import 'features/workouts/viewModel/workout_view_model.dart';
 import 'features/workouts/viewModel/myworkouts_view_model.dart';
 import 'features/activity/repositories/activity_repository.dart';
 import 'features/activity/viewModel/activity_view_model.dart';
+import 'features/goals/repositories/goal_repository.dart';
+import 'features/goals/viewModel/goals_view_model.dart';
 
 void main() {
   runApp(
@@ -21,6 +23,9 @@ void main() {
         ),
         ChangeNotifierProvider<ActivityViewModel>(
           create: (_) => ActivityViewModel(ActivityRepository()),
+        ),
+        ChangeNotifierProvider<GoalsViewModel>(
+          create: (_) => GoalsViewModel(GoalRepository()),
         ),
       ],
       child: const PulseFitApp(),
