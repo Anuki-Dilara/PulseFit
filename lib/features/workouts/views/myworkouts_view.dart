@@ -6,6 +6,7 @@ import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/myworkouts_view_model.dart';
 import 'workout_details_view.dart';
+import 'widgets/workout_sync_status_card.dart';
 
 class MyWorkoutsView extends StatefulWidget {
   const MyWorkoutsView({super.key});
@@ -47,8 +48,16 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
           children: [
             _buildHeaderCard(viewModel.workouts.length),
+            const SizedBox(height: 16),
+            //Display current workout synchronisation status
+            WorkoutSyncStatusCard(
+              isOnline: viewModel.isOnline,
+              isSyncing: viewModel.isSyncing,
+              pendingCount: viewModel.pendingSyncCount,
+              errorMessage: viewModel.syncErrorMessage,
+              onRetry: viewModel.retrySynchronization,
+            ),
             const SizedBox(height: 28),
-
             if (viewModel.isLoading && viewModel.workouts.isEmpty)
               _buildLoadingState()
             else if (viewModel.errorMessage != null &&
