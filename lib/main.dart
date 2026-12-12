@@ -10,6 +10,8 @@ import 'features/activity/repositories/activity_repository.dart';
 import 'features/activity/viewModel/activity_view_model.dart';
 import 'features/goals/repositories/goal_repository.dart';
 import 'features/goals/viewModel/goals_view_model.dart';
+import 'features/progress/repositories/progress_repository.dart';
+import 'features/progress/viewModel/progress_view_model.dart';
 
 void main() {
   runApp(
@@ -26,6 +28,9 @@ void main() {
         ),
         ChangeNotifierProvider<GoalsViewModel>(
           create: (_) => GoalsViewModel(GoalRepository()),
+        ),
+        ChangeNotifierProvider<ProgressViewModel>(
+          create: (_) => ProgressViewModel(ProgressRepository()),
         ),
       ],
       child: const PulseFitApp(),

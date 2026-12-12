@@ -6,6 +6,7 @@ import '../../features/workouts/views/workout_library_view.dart';
 import '../../features/workouts/views/myworkouts_view.dart';
 import '../../features/activity/views/activity_view.dart';
 import '../../features/goals/views/goals_view.dart';
+import '../../features/progress/views/progress_view.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -36,11 +37,7 @@ class _MainNavigationState extends State<MainNavigation> {
       const WorkoutLibraryView(),
       const ActivityView(),
       const GoalsView(),
-      const _NavigationPlaceholder(
-        title: 'Progress',
-        description: 'Review your fitness progress and achievements.',
-        icon: Icons.bar_chart,
-      ),
+      const ProgressView(),
     ];
     return Scaffold(
       body: SafeArea(
