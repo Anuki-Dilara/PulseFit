@@ -7,6 +7,14 @@ import '../../features/activity/views/activity_view.dart';
 import '../../features/goals/views/goals_view.dart';
 import '../../features/progress/views/progress_view.dart';
 
+import 'package:provider/provider.dart';
+
+import '../../features/activity/viewModel/activity_view_model.dart';
+import '../../features/goals/viewModel/goals_view_model.dart';
+import '../../features/progress/viewModel/progress_view_model.dart';
+
+import 'dart:async';
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
   @override
@@ -19,6 +27,21 @@ class _MainNavigationState extends State<MainNavigation> {
     setState(() {
       _selectedIndex = index;
     });
+    // Automatically refresh the selected screen.
+    switch (index) {
+      case 2:
+        // Activity tab
+        unawaited(context.read<ActivityViewModel>().refreshHistory());
+        break;
+      case 3:
+        // Fitness Goals tab
+        unawaited(context.read<GoalsViewModel>().refreshGoals());
+        break;
+      case 4:
+        // Progress tab
+        unawaited(context.read<ProgressViewModel>().refreshProgress());
+        break;
+    }
   }
 
   @override
