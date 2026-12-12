@@ -1,15 +1,27 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/workout.dart';
 import '../repositories/workout_repository.dart';
 
-class MyWorkoutsViewModel extends ChangeNotifier {
-  MyWorkoutsViewModel(this._repository);
+class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
+  MyWorkoutsViewModel(this._repository) {
+    WidgetsBinding.instance.addObserver(this);
+    _startConnectivityMonitoring();
+  }
   final WorkoutRepository _repository;
+  final Connectivity _connectivity = Connectivity();
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   List<Workout> _workouts = [];
   bool _isLoading = false;
   bool _isSyncing = false;
   bool _isOnline = false;
+  bool _isDisposed = false;
+  bool _hasNetworkConnection = false;
+  bool _retryRequested = false;
   int _pendingSyncCount = 0;
   String? _errorMessage;
   String? _syncErrorMessage;
@@ -20,8 +32,83 @@ class MyWorkoutsViewModel extends ChangeNotifier {
   int get pendingSyncCount => _pendingSyncCount;
   String? get errorMessage => _errorMessage;
   String? get syncErrorMessage => _syncErrorMessage;
+  // Listen for changes in the device's network connection
+  void _startConnectivityMonitoring() {
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
+      (results) {
+        unawaited(_handleConnectivityChange(results));
+      },
+      onError: (Object error) {
+        // Keep the last known status if connectivity monitoring fails
+      },
+    );
 
-  // refresh synchronisation info from repo
+    //check the initial network state
+    unawaited(_checkInitialConnectivity());
+  }
+
+  Future<void> _checkInitialConnectivity() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      await _handleConnectivityChange(results);
+    } catch (_) {
+      // The normal workout loading process will still check the API
+    }
+  }
+
+  // Process changes in network connectivity
+  Future<void> _handleConnectivityChange(
+    List<ConnectivityResult> results,
+  ) async {
+    if (_isDisposed) return;
+    final hasNetwork = results.any(
+      (result) => result != ConnectivityResult.none,
+    );
+    final hadNetwork = _hasNetworkConnection;
+    _hasNetworkConnection = hasNetwork;
+    if (!hasNetwork) {
+      _repository.markOffline();
+      await _refreshSyncInfo();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
+      return;
+    }
+    // Retry when network connectivity return
+    if (!hadNetwork) {
+      await retrySynchronization();
+    }
+  }
+
+  // Check connectivity again when the application resumes
+  Future<void> _checkConnectivityOnResume() async {
+    try {
+      final results = await _connectivity.checkConnectivity();
+      final hasNetwork = results.any(
+        (result) => result != ConnectivityResult.none,
+      );
+      _hasNetworkConnection = hasNetwork;
+      if (!hasNetwork) {
+        _repository.markOffline();
+        await _refreshSyncInfo();
+        if (!_isDisposed) {
+          notifyListeners();
+        }
+        return;
+      }
+      await retrySynchronization();
+    } catch (_) {}
+  }
+
+  //Listen for application lifecycle
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_checkConnectivityOnResume());
+    }
+  }
+
+  //refresh synchronisation info from SQLite
   Future<void> _refreshSyncInfo() async {
     final syncInfo = await _repository.getSyncInfo();
     _isOnline = syncInfo.isOnline;
@@ -29,8 +116,9 @@ class MyWorkoutsViewModel extends ChangeNotifier {
     _syncErrorMessage = syncInfo.errorMessage;
   }
 
-  //load custom workouts and check synchronisation status
+  // Load custom workouts
   Future<void> loadWorkouts() async {
+    if (_isDisposed || _isSyncing) return;
     _isLoading = true;
     _isSyncing = true;
     _errorMessage = null;
@@ -43,18 +131,30 @@ class MyWorkoutsViewModel extends ChangeNotifier {
       try {
         await _refreshSyncInfo();
       } catch (_) {
-        // Keep the existing status if local status fail
+        // Keep the last available synchronisation info
       }
     } finally {
       _isLoading = false;
       _isSyncing = false;
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
+      // run one additional retry if connectivity returned
+      // while another synchronisation was already running
+      if (_retryRequested && !_isDisposed) {
+        _retryRequested = false;
+        unawaited(retrySynchronization());
+      }
     }
   }
 
-  // Retry pending synchronisation and refresh workout list
+  // Retry pending synchronisation
   Future<void> retrySynchronization() async {
-    if (_isSyncing) return;
+    if (_isDisposed) return;
+    if (_isSyncing) {
+      _retryRequested = true;
+      return;
+    }
     await loadWorkouts();
   }
 
@@ -65,16 +165,20 @@ class MyWorkoutsViewModel extends ChangeNotifier {
       final newWorkout = await _repository.createCustomWorkout(workout);
       _workouts.insert(0, newWorkout);
       await _refreshSyncInfo();
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return true;
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return false;
     }
   }
 
-  //update existing custom workout
+  // Update existing custom workout
   Future<bool> updateWorkout(String id, Workout workout) async {
     _errorMessage = null;
     try {
@@ -84,11 +188,15 @@ class MyWorkoutsViewModel extends ChangeNotifier {
         _workouts[index] = updatedWorkout;
       }
       await _refreshSyncInfo();
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return true;
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return false;
     }
   }
@@ -100,12 +208,27 @@ class MyWorkoutsViewModel extends ChangeNotifier {
       await _repository.deleteCustomWorkout(id);
       _workouts.removeWhere((workout) => workout.id == id);
       await _refreshSyncInfo();
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return true;
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
-      notifyListeners();
+      if (!_isDisposed) {
+        notifyListeners();
+      }
       return false;
     }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+
+    WidgetsBinding.instance.removeObserver(this);
+
+    _connectivitySubscription?.cancel();
+
+    super.dispose();
   }
 }

@@ -35,6 +35,12 @@ class WorkoutRepository {
     );
   }
 
+  // Update status when device has no network connection
+  void markOffline() {
+    _isOnline = false;
+    _syncErrorMessage = null;
+  }
+
   final List<Workout> _workouts = const [
     Workout(
       id: 'workout_001',
