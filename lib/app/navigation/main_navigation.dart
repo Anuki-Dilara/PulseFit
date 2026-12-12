@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/colors.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/workouts/views/workout_library_view.dart';
 import '../../features/workouts/views/myworkouts_view.dart';
@@ -73,46 +72,6 @@ class _MainNavigationState extends State<MainNavigation> {
             label: 'Progress',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NavigationPlaceholder extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-  const _NavigationPlaceholder({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 64, color: PulseFitColors.secondary),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: PulseFitColors.primary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: PulseFitColors.textSecondary),
-            ),
-          ],
-        ),
       ),
     );
   }
