@@ -4,6 +4,7 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/workout.dart';
+import '../models/workout_session_record.dart';
 
 class PendingWorkoutChange {
   const PendingWorkoutChange({required this.workout, required this.action});
@@ -16,8 +17,9 @@ class WorkoutLocalDatabase {
   static final WorkoutLocalDatabase instance = WorkoutLocalDatabase._();
   static const String _databaseName = 'pulsefit.db';
   static const String _tableName = 'custom_workouts';
+  static const String _historyTableName = 'workout_history';
   Database? _database;
-  //open local database
+  // Open the local database and apply migrations when necessary.
   Future<Database> get database async {
     if (_database != null) {
       return _database!;
@@ -26,7 +28,7 @@ class WorkoutLocalDatabase {
     final databasePath = path.join(databaseFolder, _databaseName);
     _database = await openDatabase(
       databasePath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE $_tableName (
@@ -37,12 +39,35 @@ class WorkoutLocalDatabase {
             updated_at TEXT NOT NULL
           )
         ''');
+        await _createWorkoutHistoryTable(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createWorkoutHistoryTable(db);
+        }
       },
     );
     return _database!;
   }
 
-  //convert workout into db record
+  // Create the completed workout history table
+  Future<void> _createWorkoutHistoryTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE $_historyTableName (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        workout_id TEXT NOT NULL,
+        workout_name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        difficulty TEXT NOT NULL,
+        completed_at TEXT NOT NULL,
+        duration_seconds INTEGER NOT NULL,
+        completed_exercises INTEGER NOT NULL,
+        total_exercises INTEGER NOT NULL
+      )
+    ''');
+  }
+
+  //convert workout into a database record
   Map<String, dynamic> _toDatabaseRecord(Workout workout, String syncStatus) {
     return {
       'id': workout.id,
@@ -53,7 +78,7 @@ class WorkoutLocalDatabase {
     };
   }
 
-  //convertdb record back into Workout
+  //convert a database record back into Workout.
   Workout _fromDatabaseRecord(Map<String, dynamic> record) {
     final workoutData = Map<String, dynamic>.from(
       jsonDecode(record['workout_json'] as String) as Map,
@@ -62,7 +87,7 @@ class WorkoutLocalDatabase {
     return Workout.fromJson(workoutData);
   }
 
-  // Get all custom workouts saved locally
+  // Get all custom workouts
   Future<List<Workout>> getCustomWorkouts() async {
     final db = await database;
     final records = await db.query(
@@ -74,7 +99,7 @@ class WorkoutLocalDatabase {
     return records.map(_fromDatabaseRecord).toList();
   }
 
-  //save workout locally
+  // Save workout locall
   Future<void> saveWorkout(
     Workout workout, {
     required String syncStatus,
@@ -98,7 +123,7 @@ class WorkoutLocalDatabase {
     );
   }
 
-  // Cache workouts received from the server
+  //cache workouts received from the server.
   Future<void> cacheServerWorkouts(List<Workout> workouts) async {
     final db = await database;
     await db.transaction((transaction) async {
@@ -126,7 +151,6 @@ class WorkoutLocalDatabase {
   // Get workouts waiting for synchronisation
   Future<List<PendingWorkoutChange>> getPendingChanges() async {
     final db = await database;
-
     final records = await db.query(
       _tableName,
       where: 'sync_status != ?',
@@ -141,7 +165,7 @@ class WorkoutLocalDatabase {
     }).toList();
   }
 
-  //***
+  // Mark a workout as synchronised
   Future<void> markWorkoutAsSynced(
     String previousId,
     Workout serverWorkout,
@@ -161,9 +185,10 @@ class WorkoutLocalDatabase {
     });
   }
 
-  // Mark a locally deleted workout as pending delete
+  // Mark a locally deleted workout as pending deletion
   Future<void> markWorkoutForDeletion(String id) async {
     final db = await database;
+
     final records = await db.query(
       _tableName,
       columns: ['sync_status'],
@@ -178,7 +203,6 @@ class WorkoutLocalDatabase {
       await db.delete(_tableName, where: 'id = ?', whereArgs: [id]);
       return;
     }
-    // Keep deletion until server confirm it
     await db.update(
       _tableName,
       {
@@ -191,9 +215,31 @@ class WorkoutLocalDatabase {
     );
   }
 
-  // Remove locally deleted workout after server confirm
+  //remove locally deleted workout after server confirmation
   Future<void> removeSyncedDeletion(String id) async {
     final db = await database;
+
     await db.delete(_tableName, where: 'id = ?', whereArgs: [id]);
+  }
+
+  // Save workout session
+  Future<int> saveWorkoutSession(WorkoutSessionRecord session) async {
+    final db = await database;
+
+    final sessionData = session.toMap()..remove('id');
+
+    return db.insert(_historyTableName, sessionData);
+  }
+
+  // Get completed sessions, newest first
+  Future<List<WorkoutSessionRecord>> getWorkoutHistory() async {
+    final db = await database;
+
+    final records = await db.query(
+      _historyTableName,
+      orderBy: 'completed_at DESC',
+    );
+
+    return records.map(WorkoutSessionRecord.fromMap).toList();
   }
 }
