@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../workouts/models/workout_session_record.dart';
 import '../models/fitness_goal.dart';
 import '../repositories/goal_repository.dart';
 
