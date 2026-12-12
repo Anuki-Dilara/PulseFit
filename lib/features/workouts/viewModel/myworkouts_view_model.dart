@@ -11,10 +11,66 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   MyWorkoutsViewModel(this._repository) {
     WidgetsBinding.instance.addObserver(this);
     _startConnectivityMonitoring();
+    _startAutomaticSyncRetry();
   }
+  // Check for pending changes every 15 sec
+  void _startAutomaticSyncRetry() {
+    _automaticSyncTimer?.cancel();
+
+    _automaticSyncTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      unawaited(_checkPendingChangesAndRetry());
+    });
+  }
+
+  // Automatically retry when pending changes exist
+  Future<void> _checkPendingChangesAndRetry() async {
+    if (_isDisposed ||
+        !_isAppResumed ||
+        _isSyncing ||
+        _isCheckingAutomaticSync) {
+      return;
+    }
+    _isCheckingAutomaticSync = true;
+    try {
+      // Read the actual pending count from SQLite
+      await _refreshSyncInfo();
+      if (_isDisposed || _pendingSyncCount == 0) {
+        return;
+      }
+      // Check whether the device currently has network connection
+      final results = await _connectivity.checkConnectivity();
+      final hasNetwork = results.any(
+        (result) => result != ConnectivityResult.none,
+      );
+      _hasNetworkConnection = hasNetwork;
+      if (!hasNetwork) {
+        _repository.markOffline();
+        await _refreshSyncInfo();
+        if (!_isDisposed) {
+          notifyListeners();
+        }
+        return;
+      }
+      debugPrint(
+        'WORKOUT SYNC: automatic retry checking '
+        '$_pendingSyncCount pending changes.',
+      );
+      // Retry through the existing repository synchronisation flow.
+      await retrySynchronization();
+    } catch (error) {
+      debugPrint('WORKOUT SYNC: automatic retry check failed: $error');
+    } finally {
+      _isCheckingAutomaticSync = false;
+    }
+  }
+
   final WorkoutRepository _repository;
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  // Automatically check pending changes every 15 sec
+  Timer? _automaticSyncTimer;
+  bool _isCheckingAutomaticSync = false;
+  bool _isAppResumed = true;
   List<Workout> _workouts = [];
   bool _isLoading = false;
   bool _isSyncing = false;
@@ -103,7 +159,9 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   //Listen for application lifecycle
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    _isAppResumed = state == AppLifecycleState.resumed;
+
+    if (_isAppResumed) {
       unawaited(_checkConnectivityOnResume());
     }
   }
@@ -224,11 +282,9 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _isDisposed = true;
-
     WidgetsBinding.instance.removeObserver(this);
-
     _connectivitySubscription?.cancel();
-
+    _automaticSyncTimer?.cancel();
     super.dispose();
   }
 }
