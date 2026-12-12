@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
+import '../models/workout_session_record.dart';
+import '../services/workout_local_database.dart';
 
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
@@ -21,10 +23,15 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
   bool _isResting = false;
   bool _isExerciseCompleted = false;
   bool _isCompleted = false;
+  late final DateTime _sessionStartedAt;
+  bool _isSavingHistory = false;
+  bool _hasSavedSession = false;
+  String? _historySaveError;
   Timer? _countdownTimer;
   @override
   void initState() {
     super.initState();
+    _sessionStartedAt = DateTime.now();
     if (widget.workout.exercises.isNotEmpty) {
       final firstExercise = widget.workout.exercises.first;
       _remainingSeconds = firstExercise.durationSeconds;
@@ -40,6 +47,42 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
     super.dispose();
   }
 
+  //save the completed workout to local history exactly once
+  Future<void> _saveCompletedSession() async {
+    if (_hasSavedSession || _isSavingHistory) {
+      return;
+    }
+    setState(() {
+      _isSavingHistory = true;
+      _historySaveError = null;
+    });
+    try {
+      final completedAt = DateTime.now();
+      final session = WorkoutSessionRecord(
+        workoutId: widget.workout.id,
+        workoutName: widget.workout.name,
+        category: widget.workout.category,
+        difficulty: widget.workout.difficulty,
+        completedAt: completedAt,
+        durationSeconds: completedAt.difference(_sessionStartedAt).inSeconds,
+        completedExerciseCount: widget.workout.exercises.length,
+        totalExerciseCount: widget.workout.exercises.length,
+      );
+      await WorkoutLocalDatabase.instance.saveWorkoutSession(session);
+      if (!mounted) return;
+      setState(() {
+        _hasSavedSession = true;
+        _isSavingHistory = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _historySaveError = error.toString().replaceFirst('Exception: ', '');
+        _isSavingHistory = false;
+      });
+    }
+  }
+
   void _startCountdown() {
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -51,7 +94,6 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       if (remaining <= 1) {
         timer.cancel();
         _countdownTimer = null;
-
         if (_isResting) {
           _startNextSet();
         } else {
@@ -143,6 +185,8 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
       setState(() {
         _isCompleted = true;
       });
+
+      unawaited(_saveCompletedSession());
       return;
     }
     setState(() {
@@ -506,6 +550,39 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
                 height: 1.5,
               ),
             ),
+
+            if (_isSavingHistory) ...[
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              const Text('Saving workout history...'),
+            ] else if (_hasSavedSession) ...[
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.check_circle, color: PulseFitColors.secondary),
+                  SizedBox(width: 8),
+                  Text(
+                    'Session saved to Activity History',
+                    style: TextStyle(
+                      color: PulseFitColors.secondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (_historySaveError != null) ...[
+              Text(
+                'Could not save workout history: $_historySaveError',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _isSavingHistory ? null : _saveCompletedSession,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry Saving'),
+              ),
+            ],
             const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
