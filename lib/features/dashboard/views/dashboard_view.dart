@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../app/theme/colors.dart';
+
 class DashboardView extends StatelessWidget {
   final VoidCallback? onWorkoutsTap;
   final VoidCallback? onGoalsTap;
@@ -32,6 +34,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildHeader() {
     return Row(
       children: [
@@ -73,6 +76,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildGreeting(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,6 +97,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildWelcomeCard() {
     return Container(
       padding: const EdgeInsets.all(22),
@@ -144,6 +149,7 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -154,6 +160,7 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildActivityEmptyState() {
     return Container(
       width: double.infinity,
@@ -193,6 +200,7 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildFeatureCards(BuildContext context) {
     return Column(
       children: [
@@ -222,6 +230,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,
@@ -265,6 +274,7 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildMyWorkoutsCard() {
     return InkWell(
       onTap: onMyWorkoutsTap,

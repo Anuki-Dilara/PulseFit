@@ -30,6 +30,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildWorkoutBanner() {
     return Container(
       width: double.infinity,
@@ -109,6 +110,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildWorkoutInformation() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,6 +389,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildExerciseTag(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
@@ -411,6 +414,7 @@ class WorkoutDetailsView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildStartWorkoutButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,

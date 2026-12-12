@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../theme/colors.dart';
 import '../../features/dashboard/views/dashboard_view.dart';
 import '../../features/workouts/views/workout_library_view.dart';
 import '../../features/workouts/views/myworkouts_view.dart';
+
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
+
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   void _selectTab(int index) {
@@ -15,6 +18,7 @@ class _MainNavigationState extends State<MainNavigation> {
       _selectedIndex = index;
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
@@ -82,6 +86,7 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 }
+
 class _NavigationPlaceholder extends StatelessWidget {
   final String title;
   final String description;
