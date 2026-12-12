@@ -1,6 +1,7 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../app/theme/colors.dart';
+
 class WorkoutSyncStatusCard extends StatelessWidget {
   final bool isOnline;
   final bool isSyncing;
@@ -50,8 +51,7 @@ class WorkoutSyncStatusCard extends StatelessWidget {
       title = 'All Changes Synchronised';
       description = 'Your workouts are up to date with the server.';
     }
-    final showRetryButton =
-        pendingCount > 0 || errorMessage != null;
+    final showRetryButton = pendingCount > 0 || errorMessage != null;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
@@ -80,11 +80,7 @@ class WorkoutSyncStatusCard extends StatelessWidget {
                   color: statusBackground,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(
-                  statusIcon,
-                  color: statusColor,
-                  size: 23,
-                ),
+                child: Icon(statusIcon, color: statusColor, size: 23),
               ),
               const SizedBox(width: 13),
               Expanded(
@@ -136,9 +132,7 @@ class WorkoutSyncStatusCard extends StatelessWidget {
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: PulseFitColors.secondary,
-                  side: const BorderSide(
-                    color: PulseFitColors.secondary,
-                  ),
+                  side: const BorderSide(color: PulseFitColors.secondary),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
