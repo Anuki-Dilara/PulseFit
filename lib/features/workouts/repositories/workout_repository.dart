@@ -5,6 +5,17 @@ import '../services/workout_local_database.dart';
 
 import 'package:flutter/foundation.dart';
 
+class WorkoutSyncInfo {
+  const WorkoutSyncInfo({
+    required this.isOnline,
+    required this.pendingCount,
+    this.errorMessage,
+  });
+  final bool isOnline;
+  final int pendingCount;
+  final String? errorMessage;
+}
+
 class WorkoutRepository {
   WorkoutRepository({
     WorkoutApiService? apiService,
@@ -13,6 +24,17 @@ class WorkoutRepository {
        _localDatabase = localDatabase ?? WorkoutLocalDatabase.instance;
   final WorkoutApiService _apiService;
   final WorkoutLocalDatabase _localDatabase;
+  bool _isOnline = false;
+  String? _syncErrorMessage;
+  Future<WorkoutSyncInfo> getSyncInfo() async {
+    final pendingChanges = await _localDatabase.getPendingChanges();
+    return WorkoutSyncInfo(
+      isOnline: _isOnline,
+      pendingCount: pendingChanges.length,
+      errorMessage: _syncErrorMessage,
+    );
+  }
+
   final List<Workout> _workouts = const [
     Workout(
       id: 'workout_001',
@@ -196,8 +218,8 @@ class WorkoutRepository {
   Future<List<Workout>> getCustomWorkouts() async {
     debugPrint('WORKOUT SYNC: getCustomWorkouts() called');
     try {
-      final isOnline = await _synchronizePendingChanges();
-      if (!isOnline) {
+      final syncSucceeded = await _synchronizePendingChanges();
+      if (!syncSucceeded) {
         final savedWorkouts = await _localDatabase.getCustomWorkouts();
         if (savedWorkouts.isNotEmpty) {
           return savedWorkouts;
@@ -205,10 +227,17 @@ class WorkoutRepository {
         throw Exception('No saved custom workouts are available offline.');
       }
       final onlineWorkouts = await _apiService.getWorkouts();
+      _isOnline = true;
+      _syncErrorMessage = null;
       await _localDatabase.cacheServerWorkouts(onlineWorkouts);
       return await _localDatabase.getCustomWorkouts();
     } catch (error) {
-      // Use previously saved workouts when server unavailable
+      if (_isConnectionError(error)) {
+        _isOnline = false;
+        _syncErrorMessage = null;
+      } else {
+        _syncErrorMessage = error.toString().replaceFirst('Exception: ', '');
+      }
       final savedWorkouts = await _localDatabase.getCustomWorkouts();
       if (savedWorkouts.isNotEmpty) {
         return savedWorkouts;
@@ -283,6 +312,7 @@ class WorkoutRepository {
     }
   }
 
+  // Synchronise locally created, edited and deleted workouts
   Future<bool> _synchronizePendingChanges() async {
     final pendingChanges = await _localDatabase.getPendingChanges();
     debugPrint('WORKOUT SYNC: ${pendingChanges.length} pending changes found.');
@@ -298,28 +328,28 @@ class WorkoutRepository {
               createdWorkout,
             );
             break;
-
           case 'update':
             final updatedWorkout = await _apiService.updateWorkout(
               change.workout.id,
               change.workout,
             );
-
             await _localDatabase.markWorkoutAsSynced(
               change.workout.id,
               updatedWorkout,
             );
             break;
-
           case 'delete':
             await _apiService.deleteWorkout(change.workout.id);
-
             await _localDatabase.removeSyncedDeletion(change.workout.id);
             break;
 
           default:
             break;
         }
+        debugPrint(
+          'WORKOUT SYNC: ${change.action} completed for '
+          '"${change.workout.name}".',
+        );
       } catch (error, stackTrace) {
         debugPrint(
           'WORKOUT SYNC FAILED: ${change.action} - '
@@ -327,10 +357,17 @@ class WorkoutRepository {
         );
         debugPrint('Error: $error');
         debugPrintStack(stackTrace: stackTrace);
+        if (_isConnectionError(error)) {
+          _isOnline = false;
+          _syncErrorMessage = null;
+        } else {
+          _isOnline = true;
+          _syncErrorMessage = error.toString().replaceFirst('Exception: ', '');
+        }
         return false;
       }
     }
-
+    _syncErrorMessage = null;
     return true;
   }
 
