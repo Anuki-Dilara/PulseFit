@@ -5,7 +5,6 @@ import '../../../app/theme/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../activity/viewModel/activity_view_model.dart';
-import '../../workouts/models/workout_session_record.dart';
 
 class DashboardView extends StatelessWidget {
   final VoidCallback? onWorkoutsTap;
@@ -28,13 +27,15 @@ class DashboardView extends StatelessWidget {
         const SizedBox(height: 22),
         _buildWelcomeCard(),
         const SizedBox(height: 28),
-        _buildSectionTitle('Today\'s Activity'),
+       _buildSectionTitle('Today\'s Activity'),
         const SizedBox(height: 12),
         _buildTodayActivity(),
+        const SizedBox(height: 16),
+        _buildMyWorkoutsCard(),
         const SizedBox(height: 28),
         _buildSectionTitle('Your Fitness Journey'),
         const SizedBox(height: 12),
-        _buildFeatureCards(context),
+        _buildFeatureCards(),
         const SizedBox(height: 24),
       ],
     );
@@ -206,7 +207,7 @@ class DashboardView extends StatelessWidget {
     );
   }
 
-  // Display actual completed workouts from today's history.
+  // Display today's completed workout summary.
   Widget _buildTodayActivity() {
     return Consumer<ActivityViewModel>(
       builder: (context, viewModel, child) {
@@ -218,9 +219,9 @@ class DashboardView extends StatelessWidget {
         }
 
         if (viewModel.errorMessage != null && viewModel.sessions.isEmpty) {
-          return Text(
+          return const Text(
             'Unable to load today\'s activity.',
-            style: const TextStyle(color: PulseFitColors.textSecondary),
+            style: TextStyle(color: PulseFitColors.textSecondary),
           );
         }
 
@@ -230,123 +231,79 @@ class DashboardView extends StatelessWidget {
           return _buildActivityEmptyState();
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Today's workout summary.
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: PulseFitColors.progressBackground,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.today_rounded,
-                    color: PulseFitColors.secondary,
-                    size: 27,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${todaySessions.length} '
-                          '${todaySessions.length == 1 ? 'workout' : 'workouts'} completed today',
-                          style: const TextStyle(
-                            color: PulseFitColors.primary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          'Total time: ${_formatActivityDuration(viewModel.todayDurationSeconds)}',
-                          style: const TextStyle(
-                            color: PulseFitColors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Show today's completed workouts.
-            ...todaySessions.take(3).map(_buildTodayWorkoutCard),
-
-            if (todaySessions.length > 3)
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(
-                  '+ ${todaySessions.length - 3} more completed workouts',
-                  style: const TextStyle(
-                    color: PulseFitColors.secondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: PulseFitColors.surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(color: PulseFitColors.border),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _buildTodayStat(
+                  icon: Icons.fitness_center_rounded,
+                  value: '${todaySessions.length}',
+                  title: 'Workouts',
+                  subtitle: 'Completed today',
                 ),
               ),
-          ],
+              Container(width: 1, height: 65, color: PulseFitColors.border),
+              Expanded(
+                child: _buildTodayStat(
+                  icon: Icons.timer_outlined,
+                  value: _formatActivityDuration(
+                    viewModel.todayDurationSeconds,
+                  ),
+                  title: 'Total Duration',
+                  subtitle: 'Today\'s workout time',
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
   }
 
-  // Individual completed workout card.
-  Widget _buildTodayWorkoutCard(WorkoutSessionRecord session) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: PulseFitColors.surface,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: PulseFitColors.border),
-      ),
-      child: Row(
+  // Display one daily activity statistic.
+  Widget _buildTodayStat({
+    required IconData icon,
+    required String value,
+    required String title,
+    required String subtitle,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.check_circle_rounded,
-            color: PulseFitColors.secondary,
-            size: 23,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  session.workoutName,
-                  style: const TextStyle(
-                    color: PulseFitColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  session.category.label,
-                  style: const TextStyle(
-                    color: PulseFitColors.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+          Icon(icon, color: PulseFitColors.secondary, size: 25),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: const TextStyle(
+              color: PulseFitColors.primary,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
             ),
           ),
+          const SizedBox(height: 4),
           Text(
-            session.durationLabel,
+            title,
             style: const TextStyle(
-              color: PulseFitColors.secondary,
+              color: PulseFitColors.primary,
               fontSize: 12,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: PulseFitColors.textSecondary,
+              fontSize: 10,
             ),
           ),
         ],
@@ -370,36 +327,29 @@ class DashboardView extends StatelessWidget {
     return '$seconds seconds';
   }
 
-  Widget _buildFeatureCards(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildFeatureCard(
-                icon: Icons.fitness_center,
-                title: 'Workouts',
-                description: 'Explore exercise routines',
-                onTap: onWorkoutsTap,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildFeatureCard(
-                icon: Icons.flag_outlined,
-                title: 'Fitness Goals',
-                description: 'Set personal targets',
-                onTap: onGoalsTap,
-              ),
-            ),
-          ],
+  Widget _buildFeatureCards() {
+  return Row(
+    children: [
+      Expanded(
+        child: _buildFeatureCard(
+          icon: Icons.fitness_center,
+          title: 'Workouts',
+          description: 'Explore exercise routines',
+          onTap: onWorkoutsTap,
         ),
-        const SizedBox(height: 12),
-        _buildMyWorkoutsCard(),
-      ],
-    );
-  }
-
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: _buildFeatureCard(
+          icon: Icons.flag_outlined,
+          title: 'Fitness Goals',
+          description: 'Set personal targets',
+          onTap: onGoalsTap,
+        ),
+      ),
+    ],
+  );
+}
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,
