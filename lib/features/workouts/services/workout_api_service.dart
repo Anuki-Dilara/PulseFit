@@ -35,6 +35,25 @@ class WorkoutApiService {
     return Map<String, dynamic>.from(decoded);
   }
 
+  // Check whether the PulseFit backend is responding.
+  Future<bool> checkServerHealth() async {
+    try {
+      final healthUri = Uri.parse(baseUrl).replace(path: '/api/health');
+
+      final response = await sendRequest(http.get(healthUri));
+
+      if (response.statusCode != 200) {
+        return false;
+      }
+
+      final data = decodeResponse(response.body);
+
+      return data['success'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   String getErrorMessage(http.Response response) {
     try {
       final data = decodeResponse(response.body);

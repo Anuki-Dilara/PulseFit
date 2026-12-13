@@ -13,52 +13,79 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
     _startConnectivityMonitoring();
     _startAutomaticSyncRetry();
   }
-  // Check for pending changes every 15 sec
+  // Check for pending changes every 10 sec
   void _startAutomaticSyncRetry() {
     _automaticSyncTimer?.cancel();
 
-    _automaticSyncTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    _automaticSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       unawaited(_checkPendingChangesAndRetry());
     });
   }
 
   // Automatically retry when pending changes exist
+  // Automatically monitor the backend and retry pending changes.
   Future<void> _checkPendingChangesAndRetry() async {
     if (_isDisposed ||
         !_isAppResumed ||
         _isSyncing ||
-        _isCheckingAutomaticSync) {
+        _isCheckingAutomaticSync ||
+        !_hasCompletedInitialLoad) {
       return;
     }
+
     _isCheckingAutomaticSync = true;
+
     try {
-      // Read the actual pending count from SQLite
-      await _refreshSyncInfo();
-      if (_isDisposed || _pendingSyncCount == 0) {
-        return;
-      }
-      // Check whether the device currently has network connection
+      // Check the device's internet connection.
       final results = await _connectivity.checkConnectivity();
+
       final hasNetwork = results.any(
         (result) => result != ConnectivityResult.none,
       );
+
+      final hadNetwork = _hasNetworkConnection;
+      final wasBackendOnline = _isOnline;
+
       _hasNetworkConnection = hasNetwork;
+      _hasCompletedInitialConnectivityCheck = true;
+
+      // Handle an internet disconnection.
       if (!hasNetwork) {
         _repository.markOffline();
         await _refreshSyncInfo();
-        if (!_isDisposed) {
+
+        if (!_isDisposed && (hadNetwork || wasBackendOnline != _isOnline)) {
           notifyListeners();
         }
+
         return;
       }
-      debugPrint(
-        'WORKOUT SYNC: automatic retry checking '
-        '$_pendingSyncCount pending changes.',
-      );
-      // Retry through the existing repository synchronisation flow.
-      await retrySynchronization();
+
+      // Check the backend even no pending changes
+      final backendAvailable = await _repository.checkServerHealth();
+      await _refreshSyncInfo();
+      final backendStatusChanged = wasBackendOnline != _isOnline;
+      final networkStatusChanged = !hadNetwork;
+
+      // Notify the screen when either connection status changes
+      if (!_isDisposed && (backendStatusChanged || networkStatusChanged)) {
+        notifyListeners();
+      }
+      // Do not attempt synchronisation if the backend unavailable
+      if (!backendAvailable) {
+        return;
+      }
+      // Synchronise locally saved changes when the backend available
+      if (_pendingSyncCount > 0) {
+        debugPrint(
+          'WORKOUT SYNC: automatic retry checking '
+          '$_pendingSyncCount pending changes.',
+        );
+
+        await retrySynchronization();
+      }
     } catch (error) {
-      debugPrint('WORKOUT SYNC: automatic retry check failed: $error');
+      debugPrint('WORKOUT SYNC: automatic check failed: $error');
     } finally {
       _isCheckingAutomaticSync = false;
     }
@@ -78,8 +105,10 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   bool _isDisposed = false;
   bool _hasNetworkConnection = false;
   bool _hasCompletedInitialConnectivityCheck = false;
+  bool _hasCompletedInitialLoad = false;
   bool _retryRequested = false;
   int _pendingSyncCount = 0;
+  int _offlineChangeVersion = 0;
   String? _errorMessage;
   String? _syncErrorMessage;
   List<Workout> get workouts => _workouts;
@@ -89,9 +118,12 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   bool get hasNetworkConnection => _hasNetworkConnection;
   bool get hasCompletedInitialConnectivityCheck =>
       _hasCompletedInitialConnectivityCheck;
+  bool get hasCompletedInitialLoad => _hasCompletedInitialLoad;
   int get pendingSyncCount => _pendingSyncCount;
+  int get offlineChangeVersion => _offlineChangeVersion;
   String? get errorMessage => _errorMessage;
   String? get syncErrorMessage => _syncErrorMessage;
+
   // Listen for changes in the device's network connection
   void _startConnectivityMonitoring() {
     _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
@@ -180,6 +212,12 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
     _syncErrorMessage = syncInfo.errorMessage;
   }
 
+  void _recordOfflineChange() {
+    if (!_hasNetworkConnection && _pendingSyncCount > 0) {
+      _offlineChangeVersion++;
+    }
+  }
+
   // Load custom workouts
   Future<void> loadWorkouts() async {
     if (_isDisposed || _isSyncing) return;
@@ -195,16 +233,18 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
       try {
         await _refreshSyncInfo();
       } catch (_) {
-        // Keep the last available synchronisation info
+        // Keep the last available synchronisation information.
       }
     } finally {
       _isLoading = false;
       _isSyncing = false;
+      _hasCompletedInitialLoad = true;
+
       if (!_isDisposed) {
         notifyListeners();
       }
-      // run one additional retry if connectivity returned
-      // while another synchronisation was already running
+      // Run one additional retry if connectivity returned
+      // while another synchronisation was already running.
       if (_retryRequested && !_isDisposed) {
         _retryRequested = false;
         unawaited(retrySynchronization());
@@ -229,6 +269,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
       final newWorkout = await _repository.createCustomWorkout(workout);
       _workouts.insert(0, newWorkout);
       await _refreshSyncInfo();
+      _recordOfflineChange();
       if (!_isDisposed) {
         notifyListeners();
       }
@@ -252,6 +293,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
         _workouts[index] = updatedWorkout;
       }
       await _refreshSyncInfo();
+      _recordOfflineChange();
       if (!_isDisposed) {
         notifyListeners();
       }
@@ -272,6 +314,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
       await _repository.deleteCustomWorkout(id);
       _workouts.removeWhere((workout) => workout.id == id);
       await _refreshSyncInfo();
+      _recordOfflineChange();
       if (!_isDisposed) {
         notifyListeners();
       }

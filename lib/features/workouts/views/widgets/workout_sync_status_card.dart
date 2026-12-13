@@ -49,10 +49,10 @@ class WorkoutSyncStatusCard extends StatelessWidget {
       statusColor = PulseFitColors.error;
       statusBackground = PulseFitColors.error.withValues(alpha: 0.08);
       title = isConnectionError
-          ? "Couldn't connect to the server"
+          ? "Connection temporarily unavailable'"
           : "Couldn't sync your changes";
 
-      description = "We'll retry automatically.";
+      description = "We're having trouble reaching PulseFit. We'll try again.";
     }
 
     final showRetryButton = hasNetworkConnection && (errorMessage != null || !isBackendAvailable);

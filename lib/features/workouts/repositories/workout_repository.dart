@@ -34,7 +34,18 @@ class WorkoutRepository {
       errorMessage: _syncErrorMessage,
     );
   }
+// Check whether the PulseFit backend is available
+Future<bool> checkServerHealth() async {
+  final isAvailable = await _apiService.checkServerHealth();
 
+  _isOnline = isAvailable;
+
+  if (isAvailable) {
+    _syncErrorMessage = null;
+  }
+
+  return isAvailable;
+}
   // Update status when device has no network connection
   void markOffline() {
     _isOnline = false;
