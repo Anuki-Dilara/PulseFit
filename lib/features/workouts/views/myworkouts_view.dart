@@ -6,6 +6,7 @@ import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/myworkouts_view_model.dart';
 import 'workout_details_view.dart';
+import 'widgets/workout_sync_status_card.dart';
 
 class MyWorkoutsView extends StatefulWidget {
   const MyWorkoutsView({super.key});
@@ -14,12 +15,6 @@ class MyWorkoutsView extends StatefulWidget {
 }
 
 class _MyWorkoutsViewState extends State<MyWorkoutsView> {
-  MyWorkoutsViewModel? _viewModel;
-  bool _hasObservedInitialNetworkState = false;
-  bool? _previousNetworkState;
-  bool _hasObservedInitialBackendState = false;
-  bool? _previousBackendState;
-  int _lastOfflineChangeVersion = 0;
   @override
   void initState() {
     super.initState();
@@ -28,95 +23,6 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
         context.read<MyWorkoutsViewModel>().loadWorkouts();
       }
     });
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    final viewModel = context.read<MyWorkoutsViewModel>();
-
-    if (identical(_viewModel, viewModel)) return;
-    _viewModel?.removeListener(_handleViewModelChange);
-    _viewModel = viewModel;
-    _lastOfflineChangeVersion = viewModel.offlineChangeVersion;
-    _viewModel!.addListener(_handleViewModelChange);
-    _handleViewModelChange();
-  }
-
-  // Show a notification when the internet connection restored
-  // Display a temporary connection notification.
-  void _showStatusMessage(String message) {
-    if (!mounted) return;
-
-    final messenger = ScaffoldMessenger.of(context);
-
-    messenger.hideCurrentSnackBar();
-
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  // Monitor internet connection, backend availability and offline changes.
-  void _handleViewModelChange() {
-    final viewModel = _viewModel;
-
-    if (!mounted || viewModel == null) return;
-
-    // 1. Monitor the device's internet connection.
-    if (viewModel.hasCompletedInitialConnectivityCheck) {
-      final currentNetworkState = viewModel.hasNetworkConnection;
-
-      if (!_hasObservedInitialNetworkState) {
-        _hasObservedInitialNetworkState = true;
-        _previousNetworkState = currentNetworkState;
-
-        if (!currentNetworkState) {
-          _showStatusMessage("You're offline");
-        }
-      } else if (_previousNetworkState != currentNetworkState) {
-        _previousNetworkState = currentNetworkState;
-
-        _showStatusMessage(
-          currentNetworkState ? "You're online" : "You're offline",
-        );
-      }
-    }
-
-    // 2. Monitor changes saved locally while offline.
-    if (viewModel.offlineChangeVersion > _lastOfflineChangeVersion) {
-      _lastOfflineChangeVersion = viewModel.offlineChangeVersion;
-
-      _showStatusMessage('Waiting for connection');
-    }
-
-    // 3. Monitor PulseFit backend availability.
-    if (viewModel.hasCompletedInitialLoad &&
-        viewModel.hasNetworkConnection &&
-        !viewModel.isSyncing) {
-      final currentBackendState = viewModel.isOnline;
-
-      if (!_hasObservedInitialBackendState) {
-        _hasObservedInitialBackendState = true;
-        _previousBackendState = currentBackendState;
-
-        if (!currentBackendState) {
-          _showStatusMessage('Connection temporarily unavailable');
-        }
-      } else if (_previousBackendState != currentBackendState) {
-        _previousBackendState = currentBackendState;
-        _showStatusMessage(
-          currentBackendState
-              ? 'Connection restored'
-              : 'Connection temporarily unavailable',
-        );
-      }
-    }
   }
 
   @override
@@ -143,6 +49,26 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
           children: [
             _buildHeaderCard(viewModel.workouts.length),
             const SizedBox(height: 16),
+            // Show synchronisation status when attention is needed.
+            if (viewModel.hasCompletedInitialConnectivityCheck &&
+                viewModel.hasCompletedInitialLoad &&
+                (viewModel.showSyncSuccess ||
+                    !viewModel.hasNetworkConnection ||
+                    !viewModel.isOnline ||
+                    viewModel.pendingSyncCount > 0 ||
+                    viewModel.syncErrorMessage != null)) ...[
+              WorkoutSyncStatusCard(
+                hasNetworkConnection: viewModel.hasNetworkConnection,
+                isBackendAvailable: viewModel.isOnline,
+                isSyncing: viewModel.isSyncing,
+                pendingCount: viewModel.pendingSyncCount,
+                errorMessage: viewModel.syncErrorMessage,
+                onRetry: viewModel.retrySynchronization,
+                showSyncSuccess: viewModel.showSyncSuccess,
+              ),
+              const SizedBox(height: 28),
+            ] else
+              const SizedBox(height: 12),
             const SizedBox(height: 12),
             if (viewModel.isLoading && viewModel.workouts.isEmpty)
               _buildLoadingState()
@@ -555,11 +481,5 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _viewModel?.removeListener(_handleViewModelChange);
-    super.dispose();
   }
 }

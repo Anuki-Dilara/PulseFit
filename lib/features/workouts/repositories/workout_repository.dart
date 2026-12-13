@@ -34,18 +34,20 @@ class WorkoutRepository {
       errorMessage: _syncErrorMessage,
     );
   }
-// Check whether the PulseFit backend is available
-Future<bool> checkServerHealth() async {
-  final isAvailable = await _apiService.checkServerHealth();
 
-  _isOnline = isAvailable;
+  // Check whether the PulseFit backend is available
+  Future<bool> checkServerHealth() async {
+    final isAvailable = await _apiService.checkServerHealth();
 
-  if (isAvailable) {
-    _syncErrorMessage = null;
+    _isOnline = isAvailable;
+
+    if (isAvailable) {
+      _syncErrorMessage = null;
+    }
+
+    return isAvailable;
   }
 
-  return isAvailable;
-}
   // Update status when device has no network connection
   void markOffline() {
     _isOnline = false;
@@ -267,44 +269,74 @@ Future<bool> checkServerHealth() async {
   Future<Workout> createCustomWorkout(Workout workout) async {
     try {
       final createdWorkout = await _apiService.createWorkout(workout);
+
       await _localDatabase.saveWorkout(createdWorkout, syncStatus: 'synced');
+
+      _isOnline = true;
+      _syncErrorMessage = null;
+
       return createdWorkout;
     } catch (error) {
       if (!_isConnectionError(error)) {
         rethrow;
       }
-      // Save the new workout locally until it uploaded
+      // Backend is unavailable. Save the workout locally
+      _isOnline = false;
+      _syncErrorMessage = null;
+
       await _localDatabase.saveWorkout(workout, syncStatus: 'create');
+
       return workout;
     }
   }
 
   // Update custom workout
+  // Update existing custom workout
   Future<Workout> updateCustomWorkout(String id, Workout workout) async {
     try {
       final updatedWorkout = await _apiService.updateWorkout(id, workout);
+
       await _localDatabase.saveWorkout(updatedWorkout, syncStatus: 'synced');
+
+      _isOnline = true;
+      _syncErrorMessage = null;
+
       return updatedWorkout;
     } catch (error) {
       if (!_isConnectionError(error)) {
         rethrow;
       }
-      // Keep the updated workout locally until synchronisation
+
+      // Keep the updated workout locally until synchronisation.
+      _isOnline = false;
+      _syncErrorMessage = null;
+
       await _localDatabase.saveWorkout(workout, syncStatus: 'update');
+
       return workout;
     }
   }
 
   // Delete custom workout
+  // Delete existing custom workout
   Future<void> deleteCustomWorkout(String id) async {
     try {
       await _apiService.deleteWorkout(id);
+
       await _localDatabase.markWorkoutForDeletion(id);
       await _localDatabase.removeSyncedDeletion(id);
+
+      _isOnline = true;
+      _syncErrorMessage = null;
     } catch (error) {
       if (!_isConnectionError(error)) {
         rethrow;
       }
+
+      // Keep the deletion pending until the backend is available.
+      _isOnline = false;
+      _syncErrorMessage = null;
+
       await _localDatabase.markWorkoutForDeletion(id);
     }
   }

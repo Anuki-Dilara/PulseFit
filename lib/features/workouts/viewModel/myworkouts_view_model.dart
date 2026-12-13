@@ -96,6 +96,8 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   // Automatically check pending changes every 15 sec
   Timer? _automaticSyncTimer;
+  Timer? _syncSuccessTimer;
+  bool _showSyncSuccess = false;
   bool _isCheckingAutomaticSync = false;
   bool _isAppResumed = true;
   List<Workout> _workouts = [];
@@ -120,6 +122,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
       _hasCompletedInitialConnectivityCheck;
   bool get hasCompletedInitialLoad => _hasCompletedInitialLoad;
   int get pendingSyncCount => _pendingSyncCount;
+  bool get showSyncSuccess => _showSyncSuccess;
   int get offlineChangeVersion => _offlineChangeVersion;
   String? get errorMessage => _errorMessage;
   String? get syncErrorMessage => _syncErrorMessage;
@@ -212,24 +215,66 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
     _syncErrorMessage = syncInfo.errorMessage;
   }
 
+  // Track changes saved locally while internet or backend unavailable
   void _recordOfflineChange() {
-    if (!_hasNetworkConnection && _pendingSyncCount > 0) {
+    if (_pendingSyncCount > 0 && (!_hasNetworkConnection || !_isOnline)) {
       _offlineChangeVersion++;
     }
   }
 
+  // Show a temporary message after all pending changes are synchronised.
+  void _showSyncSuccessTemporarily() {
+    _syncSuccessTimer?.cancel();
+
+    _showSyncSuccess = true;
+
+    if (!_isDisposed) {
+      notifyListeners();
+    }
+
+    _syncSuccessTimer = Timer(const Duration(seconds: 3), () {
+      if (_isDisposed) return;
+
+      _showSyncSuccess = false;
+      notifyListeners();
+    });
+  }
+
   // Load custom workouts
+  // Load custom workouts and synchronise pending changes.
   Future<void> loadWorkouts() async {
     if (_isDisposed || _isSyncing) return;
+
+    _syncSuccessTimer?.cancel();
+    _showSyncSuccess = false;
+
     _isLoading = true;
     _isSyncing = true;
     _errorMessage = null;
     notifyListeners();
+
+    bool hadPendingChanges = false;
+
     try {
-      _workouts = await _repository.getCustomWorkouts();
+      // Get the latest pending changes from SQLite.
       await _refreshSyncInfo();
+      hadPendingChanges = _pendingSyncCount > 0;
+
+      _workouts = await _repository.getCustomWorkouts();
+
+      // Refresh the sync information after the upload attempt.
+      await _refreshSyncInfo();
+
+      // Show success only when every pending change was uploaded.
+      if (hadPendingChanges &&
+          _pendingSyncCount == 0 &&
+          _isOnline &&
+          _syncErrorMessage == null) {
+        _showSyncSuccessTemporarily();
+      }
     } catch (error) {
       _errorMessage = error.toString().replaceFirst('Exception: ', '');
+
       try {
         await _refreshSyncInfo();
       } catch (_) {
@@ -243,8 +288,8 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
       if (!_isDisposed) {
         notifyListeners();
       }
-      // Run one additional retry if connectivity returned
-      // while another synchronisation was already running.
+
+      // Retry if connectivity returned during synchronisation.
       if (_retryRequested && !_isDisposed) {
         _retryRequested = false;
         unawaited(retrySynchronization());
@@ -334,6 +379,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _connectivitySubscription?.cancel();
     _automaticSyncTimer?.cancel();
+    _syncSuccessTimer?.cancel();
     super.dispose();
   }
 }

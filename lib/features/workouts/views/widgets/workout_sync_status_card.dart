@@ -9,7 +9,7 @@ class WorkoutSyncStatusCard extends StatelessWidget {
   final int pendingCount;
   final String? errorMessage;
   final VoidCallback onRetry;
-
+  final bool showSyncSuccess;
   const WorkoutSyncStatusCard({
     super.key,
     required this.hasNetworkConnection,
@@ -18,8 +18,8 @@ class WorkoutSyncStatusCard extends StatelessWidget {
     required this.pendingCount,
     required this.errorMessage,
     required this.onRetry,
+    this.showSyncSuccess = false,
   });
-
   @override
   Widget build(BuildContext context) {
     late IconData statusIcon;
@@ -29,34 +29,60 @@ class WorkoutSyncStatusCard extends StatelessWidget {
     late String description;
 
     if (!hasNetworkConnection) {
-      if (pendingCount > 0) {
-        statusIcon = Icons.cloud_upload_outlined;
-        statusColor = const Color(0xFFD49A27);
-        statusBackground = const Color(0xFFFFF5DF);
-        title = 'Waiting for connection';
-        description = 'Your changes are saved on this device and will sync when you are online.';
-      } else {
+      if (showSyncSuccess) {
+        statusIcon = Icons.cloud_done_outlined;
+        statusColor = const Color(0xFF26966F);
+        statusBackground = const Color(0xFFE6F6EF);
+        title = 'Everything up to date';
+        description = 'Your workouts are saved and up to date.';
+      } else if (!hasNetworkConnection) {
         statusIcon = Icons.cloud_off_outlined;
         statusColor = PulseFitColors.textSecondary;
         statusBackground = PulseFitColors.background;
         title = "You're offline";
         description = 'Your saved workouts are available on this device.';
       }
-    } else {
-    final isConnectionError = !isBackendAvailable ||
-        (errorMessage?.toLowerCase().contains('cannot connect') ?? false);
-      statusIcon = Icons.cloud_off_outlined;
+    } else if (!isBackendAvailable) {
+      if (pendingCount > 0) {
+        statusIcon = Icons.cloud_upload_outlined;
+        statusColor = const Color(0xFFD49A27);
+        statusBackground = const Color(0xFFFFF5DF);
+        title = 'Waiting for server';
+        description = 'Your changes are saved on this device and will sync when PulseFit is available.';
+      } else {
+        statusIcon = Icons.cloud_off_outlined;
+        statusColor = PulseFitColors.error;
+        statusBackground = PulseFitColors.error.withValues(alpha: 0.08);
+        title = "Couldn't connect to the server";
+        description = "PulseFit is temporarily unavailable. We'll try again automatically.";
+      }
+    } else if (errorMessage != null) {
+      statusIcon = Icons.sync_problem_outlined;
       statusColor = PulseFitColors.error;
       statusBackground = PulseFitColors.error.withValues(alpha: 0.08);
-      title = isConnectionError
-          ? "Connection temporarily unavailable'"
-          : "Couldn't sync your changes";
+      title = "Couldn't sync your changes";
+      description = "We'll try again automatically.";
+    } else if (pendingCount > 0) {
+      statusIcon = Icons.sync_rounded;
+      statusColor = PulseFitColors.secondary;
+      statusBackground = PulseFitColors.progressBackground;
 
-      description = "We're having trouble reaching PulseFit. We'll try again.";
+      title = isSyncing ? 'Syncing changes' : 'Changes waiting to sync';
+      description = isSyncing
+          ? 'Your workouts are being updated.'
+          : 'Your saved changes are waiting to sync.';
+    } else {
+      statusIcon = Icons.cloud_done_outlined;
+      statusColor = const Color(0xFF26966F);
+      statusBackground = const Color(0xFFE6F6EF);
+      title = 'Everything up to date';
+      description = 'Your workouts are saved and up to date.';
     }
 
-    final showRetryButton = hasNetworkConnection && (errorMessage != null || !isBackendAvailable);
-
+    final showRetryButton =
+        !showSyncSuccess &&
+        hasNetworkConnection &&
+        (!isBackendAvailable || errorMessage != null);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(15),
@@ -87,9 +113,7 @@ class WorkoutSyncStatusCard extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        color: statusColor == PulseFitColors.textSecondary
-                            ? PulseFitColors.primary
-                            : statusColor,
+                        color: statusColor,
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                       ),
