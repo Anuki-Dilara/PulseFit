@@ -77,6 +77,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   bool _isOnline = false;
   bool _isDisposed = false;
   bool _hasNetworkConnection = false;
+  bool _hasCompletedInitialConnectivityCheck = false;
   bool _retryRequested = false;
   int _pendingSyncCount = 0;
   String? _errorMessage;
@@ -85,6 +86,9 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   bool get isLoading => _isLoading;
   bool get isSyncing => _isSyncing;
   bool get isOnline => _isOnline;
+  bool get hasNetworkConnection => _hasNetworkConnection;
+  bool get hasCompletedInitialConnectivityCheck =>
+      _hasCompletedInitialConnectivityCheck;
   int get pendingSyncCount => _pendingSyncCount;
   String? get errorMessage => _errorMessage;
   String? get syncErrorMessage => _syncErrorMessage;
@@ -122,6 +126,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
     );
     final hadNetwork = _hasNetworkConnection;
     _hasNetworkConnection = hasNetwork;
+    _hasCompletedInitialConnectivityCheck = true;
     if (!hasNetwork) {
       _repository.markOffline();
       await _refreshSyncInfo();
@@ -144,6 +149,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
         (result) => result != ConnectivityResult.none,
       );
       _hasNetworkConnection = hasNetwork;
+      _hasCompletedInitialConnectivityCheck = true;
       if (!hasNetwork) {
         _repository.markOffline();
         await _refreshSyncInfo();

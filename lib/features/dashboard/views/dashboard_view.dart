@@ -40,7 +40,6 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-
   Widget _buildHeader() {
     return Row(
       children: [

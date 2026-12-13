@@ -49,15 +49,22 @@ class _MyWorkoutsViewState extends State<MyWorkoutsView> {
           children: [
             _buildHeaderCard(viewModel.workouts.length),
             const SizedBox(height: 16),
-            //Display current workout synchronisation status
-            WorkoutSyncStatusCard(
-              isOnline: viewModel.isOnline,
-              isSyncing: viewModel.isSyncing,
-              pendingCount: viewModel.pendingSyncCount,
-              errorMessage: viewModel.syncErrorMessage,
-              onRetry: viewModel.retrySynchronization,
-            ),
-            const SizedBox(height: 28),
+            // Show sync information only when attention needed
+            if (viewModel.hasCompletedInitialConnectivityCheck &&
+                (!viewModel.hasNetworkConnection ||
+                    (!viewModel.isOnline && !viewModel.isSyncing) ||
+                    viewModel.syncErrorMessage != null)) ...[
+              WorkoutSyncStatusCard(
+                hasNetworkConnection: viewModel.hasNetworkConnection,
+                isBackendAvailable: viewModel.isOnline,
+                isSyncing: viewModel.isSyncing,
+                pendingCount: viewModel.pendingSyncCount,
+                errorMessage: viewModel.syncErrorMessage,
+                onRetry: viewModel.retrySynchronization,
+              ),
+              const SizedBox(height: 28),
+            ] else
+              const SizedBox(height: 12),
             if (viewModel.isLoading && viewModel.workouts.isEmpty)
               _buildLoadingState()
             else if (viewModel.errorMessage != null &&

@@ -380,13 +380,13 @@ class WorkoutRepository {
   //Identify temporary connection, server errors
   bool _isConnectionError(Object error) {
     final message = error.toString().toLowerCase();
+
     return message.contains('cannot connect to the server') ||
         message.contains('request timed out') ||
         message.contains('socketexception') ||
         message.contains('failed host lookup') ||
         message.contains('connection refused') ||
         message.contains('connection reset') ||
-        message.contains('network is unreachable') ||
-        RegExp(r'status 5\d\d').hasMatch(message);
+        message.contains('network is unreachable');
   }
 }
