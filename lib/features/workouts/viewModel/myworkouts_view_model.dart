@@ -17,7 +17,7 @@ class MyWorkoutsViewModel extends ChangeNotifier with WidgetsBindingObserver {
   void _startAutomaticSyncRetry() {
     _automaticSyncTimer?.cancel();
 
-    _automaticSyncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+    _automaticSyncTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       unawaited(_checkPendingChangesAndRetry());
     });
   }
