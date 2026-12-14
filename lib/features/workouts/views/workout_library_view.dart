@@ -5,7 +5,7 @@ import 'workout_details_view.dart';
 import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../viewModel/workout_view_model.dart';
-
+import 'myworkouts_view.dart';
 class WorkoutLibraryView extends StatefulWidget {
   const WorkoutLibraryView({super.key});
   @override
@@ -61,12 +61,38 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
         const SizedBox(height: 6),
         const Text(
           'Find workouts that match your fitness goals.',
-          style: TextStyle(color: PulseFitColors.textSecondary, fontSize: 14),
+          style: TextStyle(
+            color: PulseFitColors.textSecondary,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 16),
+        //navigate to myworkouts
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const MyWorkoutsView(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.bookmark_outline),
+            label: const Text('My Workouts'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: PulseFitColors.primary,
+              side: const BorderSide(color: PulseFitColors.border),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
-
   Widget _buildSearchField(WorkoutViewModel viewModel) {
     return TextField(
       onChanged: viewModel.setSearchQuery,
