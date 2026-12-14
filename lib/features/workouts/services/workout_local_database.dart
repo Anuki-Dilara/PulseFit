@@ -13,8 +13,13 @@ class PendingWorkoutChange {
 }
 
 class WorkoutLocalDatabase {
-  WorkoutLocalDatabase._();
+  WorkoutLocalDatabase._({this._databasePath});
   static final WorkoutLocalDatabase instance = WorkoutLocalDatabase._();
+  // Create separate database for automated tests
+  WorkoutLocalDatabase.forTesting({required String databasePath})
+    : this._(databasePath: databasePath);
+
+  final String? _databasePath;
   static const String _databaseName = 'pulsefit.db';
   static const String _tableName = 'custom_workouts';
   static const String _historyTableName = 'workout_history';
@@ -24,8 +29,8 @@ class WorkoutLocalDatabase {
     if (_database != null) {
       return _database!;
     }
-    final databaseFolder = await getDatabasesPath();
-    final databasePath = path.join(databaseFolder, _databaseName);
+    final databasePath =
+        _databasePath ?? path.join(await getDatabasesPath(), _databaseName);
     _database = await openDatabase(
       databasePath,
       version: 2,
@@ -51,6 +56,7 @@ class WorkoutLocalDatabase {
   }
 
   // Create the completed workout history table
+  // Create the completed workout history table.
   Future<void> _createWorkoutHistoryTable(Database db) async {
     await db.execute('''
       CREATE TABLE $_historyTableName (
@@ -65,6 +71,16 @@ class WorkoutLocalDatabase {
         total_exercises INTEGER NOT NULL
       )
     ''');
+  }
+
+  // Close the database after an automated test.
+  Future<void> close() async {
+    final currentDatabase = _database;
+    _database = null;
+
+    if (currentDatabase != null) {
+      await currentDatabase.close();
+    }
   }
 
   //convert workout into a database record
