@@ -34,11 +34,14 @@ class _LoginViewState extends State<LoginView> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
-    await context.read<AuthViewModel>().login(
+    final success = await context.read<AuthViewModel>().login(
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
+    if (!mounted) return;
+    if (success) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
   @override
   Widget build(BuildContext context) {
