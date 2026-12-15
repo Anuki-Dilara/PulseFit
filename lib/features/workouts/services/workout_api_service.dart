@@ -7,7 +7,27 @@ import 'package:http/http.dart' as http;
 import '../models/workout.dart';
 
 class WorkoutApiService {
+  WorkoutApiService({this.tokenProvider});
+  final Future<String?> Function()? tokenProvider;
   static const String baseUrl = 'http://192.168.1.4:5000/api/workouts';
+  Future<Map<String, String>> _requestHeaders({
+    bool includeJsonContentType = false,
+  }) async {
+    final headers = <String, String>{};
+
+    if (includeJsonContentType) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    final token = await tokenProvider?.call();
+
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+
+    return headers;
+  }
+
   Future<http.Response> sendRequest(Future<http.Response> request) async {
     try {
       return await request.timeout(const Duration(seconds: 15));
@@ -66,7 +86,9 @@ class WorkoutApiService {
 
   //get all
   Future<List<Workout>> getWorkouts() async {
-    final response = await sendRequest(http.get(Uri.parse(baseUrl)));
+    final response = await sendRequest(
+      http.get(Uri.parse(baseUrl), headers: await _requestHeaders()),
+    );
     if (response.statusCode == 200) {
       final data = decodeResponse(response.body);
       if (data['success'] != true || data['data'] is! List) {
@@ -83,7 +105,9 @@ class WorkoutApiService {
   }
 
   Future<Workout> getWorkoutById(String id) async {
-    final response = await sendRequest(http.get(Uri.parse('$baseUrl/$id')));
+    final response = await sendRequest(
+      http.get(Uri.parse('$baseUrl/$id'), headers: await _requestHeaders()),
+    );
 
     if (response.statusCode == 200) {
       final data = decodeResponse(response.body);
@@ -101,7 +125,7 @@ class WorkoutApiService {
     final response = await sendRequest(
       http.post(
         Uri.parse(baseUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _requestHeaders(includeJsonContentType: true),
         body: jsonEncode({...workout.toJson(), 'clientId': workout.id}),
       ),
     );
@@ -125,7 +149,7 @@ class WorkoutApiService {
     final response = await sendRequest(
       http.put(
         Uri.parse('$baseUrl/$id'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _requestHeaders(includeJsonContentType: true),
         body: jsonEncode(workout.toJson()),
       ),
     );
@@ -144,7 +168,9 @@ class WorkoutApiService {
 
   //del
   Future<void> deleteWorkout(String id) async {
-    final response = await sendRequest(http.delete(Uri.parse('$baseUrl/$id')));
+    final response = await sendRequest(
+      http.delete(Uri.parse('$baseUrl/$id'), headers: await _requestHeaders()),
+    );
     if (response.statusCode == 200) {
       final data = decodeResponse(response.body);
 
