@@ -13,13 +13,20 @@ class PendingWorkoutChange {
 }
 
 class WorkoutLocalDatabase {
-  WorkoutLocalDatabase._({this._databasePath});
-  static final WorkoutLocalDatabase instance = WorkoutLocalDatabase._();
-  // Create separate database for automated tests
+  WorkoutLocalDatabase._({
+    this._databasePath,
+    this._accountId,
+  });
+
+  static final WorkoutLocalDatabase instance =
+      WorkoutLocalDatabase._();
   WorkoutLocalDatabase.forTesting({required String databasePath})
-    : this._(databasePath: databasePath);
+      : this._(databasePath: databasePath);
+  WorkoutLocalDatabase.forAccount({required String userId})
+      : this._(accountId: userId);
 
   final String? _databasePath;
+  final String? _accountId;
   static const String _databaseName = 'pulsefit.db';
   static const String _tableName = 'custom_workouts';
   static const String _historyTableName = 'workout_history';
@@ -29,8 +36,13 @@ class WorkoutLocalDatabase {
     if (_database != null) {
       return _database!;
     }
-    final databasePath =
-        _databasePath ?? path.join(await getDatabasesPath(), _databaseName);
+  final databasePath = _databasePath ??
+      path.join(
+        await getDatabasesPath(),
+        _accountId == null
+            ? _databaseName
+            : 'pulsefit_${_accountId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}.db',
+      );
     _database = await openDatabase(
       databasePath,
       version: 2,

@@ -7,7 +7,7 @@ import '../models/workout.dart';
 import '../models/workout_exercise.dart';
 import '../models/workout_session_record.dart';
 import '../services/workout_local_database.dart';
-
+import 'package:provider/provider.dart';
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
   const WorkoutSessionView({super.key, required this.workout});
@@ -68,7 +68,9 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
         completedExerciseCount: widget.workout.exercises.length,
         totalExerciseCount: widget.workout.exercises.length,
       );
-      await WorkoutLocalDatabase.instance.saveWorkoutSession(session);
+      await context
+      .read<WorkoutLocalDatabase>()
+      .saveWorkoutSession(session);
       if (!mounted) return;
       setState(() {
         _hasSavedSession = true;

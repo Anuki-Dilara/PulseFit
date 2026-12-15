@@ -51,16 +51,21 @@ const createWorkout = async (req, res) => {
       });
     }
 
-    const workoutData = getWorkoutData(req.body);
-    const clientId =
-      typeof req.body.clientId === 'string'
-        ? req.body.clientId.trim()
-        : '';
+   const workoutData = getWorkoutData(req.body);
+  const ownerId = req.user._id;
+  const clientId =
+  typeof req.body.clientId === 'string'
+    ? req.body.clientId.trim()
+    : '';
 
+// Assign ownership using the verified JWT user.
+workoutData.ownerId = ownerId;
     // Check whether this offline workout was already uploaded.
     if (clientId) {
-      const existingWorkout = await Workout.findOne({ clientId });
-
+      const existingWorkout = await Workout.findOne({
+        ownerId,
+        clientId,
+      });
       if (existingWorkout) {
         return res.status(200).json({
           success: true,
@@ -83,8 +88,10 @@ const createWorkout = async (req, res) => {
     } catch (error) {
       // Handle two upload requests arriving at nearly the same time.
       if (error.code === 11000 && clientId) {
-        const existingWorkout = await Workout.findOne({ clientId });
-
+        const existingWorkout = await Workout.findOne({
+        ownerId,
+        clientId,
+      });
         if (existingWorkout) {
           return res.status(200).json({
             success: true,
@@ -102,7 +109,9 @@ const createWorkout = async (req, res) => {
 };
 const getAllWorkouts = async (req, res) => {
   try {
-    const workouts = await Workout.find().sort({ createdAt: -1 });
+    const workouts = await Workout.find({
+      ownerId: req.user._id,
+    }).sort({ createdAt: -1 });
     return res.status(200).json({
       success: true,
       count: workouts.length,
@@ -121,7 +130,10 @@ const getWorkoutById = async (req, res) => {
         message: 'Invalid workout ID.',
       });
     }
-    const workout = await Workout.findById(id);
+    const workout = await Workout.findOne({
+      _id: id,
+      ownerId: req.user._id,
+    });
     if (!workout) {
       return res.status(404).json({
         success: false,
@@ -159,7 +171,10 @@ const updateWorkout = async (req, res) => {
         message: 'No valid workout fields were provided.',
       });
     }
-    const workout = await Workout.findById(id);
+    const workout = await Workout.findOne({
+      _id: id,
+      ownerId: req.user._id,
+    });
     if (!workout) {
       return res.status(404).json({
         success: false,
@@ -188,13 +203,21 @@ const deleteWorkout = async (req, res) => {
       });
     }
 
-    const workout = await Workout.findByIdAndDelete(id);
+    const workout = await Workout.findOneAndDelete({
+      _id: id,
+      ownerId: req.user._id,
+    });
+
+    if (!workout) {
+      return res.status(404).json({
+        success: false,
+        message: 'Workout not found.',
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      message: workout
-        ? 'Workout deleted successfully.'
-        : 'Workout was already deleted.',
+      message: 'Workout deleted successfully.',
     });
   } catch (error) {
     return handleControllerError(res, error);

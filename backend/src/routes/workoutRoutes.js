@@ -1,5 +1,6 @@
+
 const express = require('express');
-const router = express.Router();
+const protect = require('../middleware/authMiddleware');
 const {
   createWorkout,
   getAllWorkouts,
@@ -7,9 +8,14 @@ const {
   updateWorkout,
   deleteWorkout,
 } = require('../controllers/workoutController');
+
+const router = express.Router();
+router.use(protect);
+
 router.route('/')
   .post(createWorkout)
   .get(getAllWorkouts);
+
 router.route('/:id')
   .get(getWorkoutById)
   .put(updateWorkout)
