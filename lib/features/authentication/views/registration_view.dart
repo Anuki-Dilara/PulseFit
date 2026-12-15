@@ -38,11 +38,15 @@ class _RegistrationViewState extends State<RegistrationView> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    await context.read<AuthViewModel>().register(
+    final success = await context.read<AuthViewModel>().register(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
+    if (!mounted) return;
+    if (success) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
   @override
   Widget build(BuildContext context) {

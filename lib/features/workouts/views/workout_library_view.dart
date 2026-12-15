@@ -81,7 +81,7 @@ class _WorkoutLibraryViewState extends State<WorkoutLibraryView> {
             icon: const Icon(Icons.bookmark_outline),
             label: const Text('My Workouts'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: PulseFitColors.primary,
+              foregroundColor: const Color.fromARGB(255, 23, 77, 28),
               side: const BorderSide(color: PulseFitColors.border),
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
