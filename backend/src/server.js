@@ -1,8 +1,9 @@
-const workoutRoutes = require('./routes/workoutRoutes');
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/database');
-require('dotenv').config();
+const workoutRoutes = require('./routes/workoutRoutes');
+const authRoutes = require('./routes/authRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 app.use(cors());
@@ -13,6 +14,7 @@ app.get('/api/health', (req, res) => {
     message: 'PulseFit API is running successfully.',
   });
 });
+app.use('/api/auth', authRoutes);
 app.use('/api/workouts', workoutRoutes);
 app.use((req, res) => {
   res.status(404).json({
@@ -27,7 +29,7 @@ const startServer = async () => {
       console.log(`PulseFit API running at http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error('Unable to start PulseFit backend.');
+    console.error('Unable to start PulseFit backend.', error);
     process.exit(1);
   }
 };

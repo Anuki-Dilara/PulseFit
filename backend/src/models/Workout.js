@@ -96,6 +96,12 @@ const workoutSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    ownerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Workout owner is required'],
+      immutable: true,
+    },
     clientId: {
       type: String,
       trim: true,
@@ -114,10 +120,16 @@ const workoutSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
-//prevent same locally created workout from uploaded twice
 workoutSchema.index(
-  { clientId: 1 },
-  { unique: true, sparse: true }
+  { ownerId: 1, clientId: 1 },
+  {
+    unique: true,
+    name: 'ownerId_1_clientId_1',
+    partialFilterExpression: {
+      ownerId: { $type: 'objectId' },
+      clientId: { $type: 'string' },
+    },
+  }
 );
 const Workout = mongoose.model('Workout', workoutSchema);
 module.exports = Workout;
