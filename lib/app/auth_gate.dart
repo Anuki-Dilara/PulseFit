@@ -7,7 +7,7 @@ import '../features/authentication/viewModel/auth_view_model.dart';
 import '../features/authentication/views/get_started_view.dart';
 import '../features/authentication/views/login_view.dart';
 import '../features/authentication/views/registration_view.dart';
-import 'authenticated_app.dart';
+import 'navigation/main_navigation.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -50,7 +50,7 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (authViewModel.isAuthenticated && authViewModel.user != null) {
-      return AuthenticatedApp(userId: authViewModel.user!.id);
+      return const MainNavigation();
     }
     return GetStartedView(
       onGetStarted: () => _openRegistration(context),

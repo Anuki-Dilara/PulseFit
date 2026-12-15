@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'navigation/main_navigation.dart';
 import '../features/authentication/viewModel/auth_view_model.dart';
 import '../features/workouts/services/workout_api_service.dart';
 import '../features/workouts/services/workout_local_database.dart';
@@ -16,9 +15,14 @@ import '../features/progress/repositories/progress_repository.dart';
 import '../features/progress/viewModel/progress_view_model.dart';
 
 class AuthenticatedApp extends StatelessWidget {
-  const AuthenticatedApp({super.key, required this.userId});
+  const AuthenticatedApp({
+    super.key,
+    required this.userId,
+    required this.child,
+  });
 
   final String userId;
+  final Widget child;
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -70,7 +74,7 @@ class AuthenticatedApp extends StatelessWidget {
           ),
         ),
       ],
-      child: const MainNavigation(),
+      child: child,
     );
   }
 }
