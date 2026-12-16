@@ -5,7 +5,7 @@ import '../../../app/theme/colors.dart';
 import 'package:provider/provider.dart';
 
 import '../../activity/viewModel/activity_view_model.dart';
-
+import '../../authentication/viewModel/auth_view_model.dart';
 class DashboardView extends StatelessWidget {
   final VoidCallback? onWorkoutsTap;
   final VoidCallback? onGoalsTap;
@@ -21,7 +21,7 @@ class DashboardView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildHeader(),
+        _buildHeader(context),
         const SizedBox(height: 28),
         _buildGreeting(context),
         const SizedBox(height: 22),
@@ -40,7 +40,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         Container(
@@ -57,7 +57,7 @@ class DashboardView extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        const Column(
+                const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -78,10 +78,57 @@ class DashboardView extends StatelessWidget {
             ),
           ],
         ),
+
+        const Spacer(),
+
+        IconButton(
+          tooltip: 'Log out',
+          onPressed: () => _confirmLogout(context),
+          icon: const Icon(
+            Icons.logout_rounded,
+            color: PulseFitColors.primary,
+            size: 23,
+          ),
+        ),
       ],
     );
   }
+Future<void> _confirmLogout(BuildContext context) async {
+  final shouldLogout = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Log Out?'),
+      content: const Text(
+        'Are you sure you want to log out of PulseFit?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: PulseFitColors.secondary,
+          ),
+          child: const Text('Log Out'),
+        ),
+      ],
+    ),
+  );
+  if (shouldLogout != true || !context.mounted) return;
+  try {
+    await context.read<AuthViewModel>().logout();
+  } catch (error) {
+    if (!context.mounted) return;
 
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Unable to log out: $error'),
+      ),
+    );
+  }
+}
   Widget _buildGreeting(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

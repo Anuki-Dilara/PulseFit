@@ -14,7 +14,7 @@ class AuthApiException implements Exception {
   String toString() => message;
 }
 class AuthApiService {
-  static const String baseUrl = 'http://192.168.1.4:5000/api/auth';
+static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
 
   Future<http.Response> sendRequest(
     Future<http.Response> request,
