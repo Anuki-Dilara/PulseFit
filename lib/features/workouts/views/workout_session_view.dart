@@ -10,6 +10,8 @@ import '../services/workout_local_database.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../activity/viewModel/activity_view_model.dart';
+
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
   const WorkoutSessionView({super.key, required this.workout});
@@ -71,6 +73,8 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
         totalExerciseCount: widget.workout.exercises.length,
       );
       await context.read<WorkoutLocalDatabase>().saveWorkoutSession(session);
+      if (!mounted) return;
+      await context.read<ActivityViewModel>().refreshHistory();
       if (!mounted) return;
       setState(() {
         _hasSavedSession = true;
@@ -589,7 +593,9 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _isSavingHistory
+                    ? null
+                    : () => Navigator.of(context).pop(),
                 child: const Text('Back to Workout Details'),
               ),
             ),
