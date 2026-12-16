@@ -318,28 +318,10 @@ class WorkoutRepository {
   }
 
   // Delete custom workout
-  // Delete existing custom workout
-  Future<void> deleteCustomWorkout(String id) async {
-    try {
-      await _apiService.deleteWorkout(id);
-
-      await _localDatabase.markWorkoutForDeletion(id);
-      await _localDatabase.removeSyncedDeletion(id);
-
-      _isOnline = true;
-      _syncErrorMessage = null;
-    } catch (error) {
-      if (!_isConnectionError(error)) {
-        rethrow;
-      }
-
-      // Keep the deletion pending until the backend is available.
-      _isOnline = false;
-      _syncErrorMessage = null;
-
-      await _localDatabase.markWorkoutForDeletion(id);
-    }
-  }
+Future<void> deleteCustomWorkout(String id) async {
+  await _localDatabase.markWorkoutForDeletion(id);
+  _syncErrorMessage = null;
+}
 
   //find custom workout, using SQLite when offline
   Future<Workout> getCustomWorkoutById(String id) async {
