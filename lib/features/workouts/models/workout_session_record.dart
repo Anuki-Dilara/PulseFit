@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'workout.dart';
 
 class WorkoutSessionRecord {
   const WorkoutSessionRecord({
     this.id,
+    required this.sessionUid,
     required this.workoutId,
     required this.workoutName,
     required this.category,
@@ -12,7 +15,9 @@ class WorkoutSessionRecord {
     required this.completedExerciseCount,
     required this.totalExerciseCount,
   });
+
   final int? id;
+  final String sessionUid;
   final String workoutId;
   final String workoutName;
   final WorkoutCategory category;
@@ -21,11 +26,19 @@ class WorkoutSessionRecord {
   final int durationSeconds;
   final int completedExerciseCount;
   final int totalExerciseCount;
+  static String generateSessionUid() {
+    final random = Random.secure();
 
-  // Convert a SQLite record into a WorkoutSessionRecord
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+  }
+
   factory WorkoutSessionRecord.fromMap(Map<String, dynamic> map) {
     return WorkoutSessionRecord(
       id: map['id'] as int?,
+      sessionUid: map['session_uid'] as String,
       workoutId: map['workout_id'] as String,
       workoutName: map['workout_name'] as String,
       category: WorkoutCategory.values.firstWhere(
@@ -42,10 +55,10 @@ class WorkoutSessionRecord {
       totalExerciseCount: (map['total_exercises'] as num).toInt(),
     );
   }
-  // Convert the session record into a SQLite db
   Map<String, dynamic> toMap() {
     return {
       if (id != null) 'id': id,
+      'session_uid': sessionUid,
       'workout_id': workoutId,
       'workout_name': workoutName,
       'category': category.name,
@@ -57,7 +70,39 @@ class WorkoutSessionRecord {
     };
   }
 
-  // Format the actual workout duration for display
+  Map<String, dynamic> toJson() {
+    return {
+      'sessionUid': sessionUid,
+      'workoutId': workoutId,
+      'workoutName': workoutName,
+      'category': category.name,
+      'difficulty': difficulty.name,
+      'completedAt': completedAt.toIso8601String(),
+      'durationSeconds': durationSeconds,
+      'completedExerciseCount': completedExerciseCount,
+      'totalExerciseCount': totalExerciseCount,
+    };
+  }
+
+  factory WorkoutSessionRecord.fromJson(Map<String, dynamic> json) {
+    return WorkoutSessionRecord(
+      sessionUid: json['sessionUid'] as String,
+      workoutId: json['workoutId'] as String,
+      workoutName: json['workoutName'] as String,
+      category: WorkoutCategory.values.firstWhere(
+        (item) => item.name == json['category'],
+        orElse: () => WorkoutCategory.fullBody,
+      ),
+      difficulty: WorkoutDifficulty.values.firstWhere(
+        (item) => item.name == json['difficulty'],
+        orElse: () => WorkoutDifficulty.beginner,
+      ),
+      completedAt: DateTime.parse(json['completedAt'].toString()).toLocal(),
+      durationSeconds: (json['durationSeconds'] as num).toInt(),
+      completedExerciseCount: (json['completedExerciseCount'] as num).toInt(),
+      totalExerciseCount: (json['totalExerciseCount'] as num).toInt(),
+    );
+  }
   String get durationLabel {
     final minutes = durationSeconds ~/ 60;
     final seconds = durationSeconds % 60;

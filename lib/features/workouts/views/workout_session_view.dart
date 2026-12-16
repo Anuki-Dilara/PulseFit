@@ -63,6 +63,7 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
     try {
       final completedAt = DateTime.now();
       final session = WorkoutSessionRecord(
+        sessionUid: WorkoutSessionRecord.generateSessionUid(),
         workoutId: widget.workout.id,
         workoutName: widget.workout.name,
         category: widget.workout.category,

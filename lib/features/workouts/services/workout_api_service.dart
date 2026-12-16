@@ -5,11 +5,14 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../models/workout.dart';
+import '../models/workout_session_record.dart';
 
 class WorkoutApiService {
   WorkoutApiService({this.tokenProvider});
   final Future<String?> Function()? tokenProvider;
   static const String baseUrl = 'http://192.168.1.3:5000/api/workouts';
+  static const String historyUrl =
+      'http://192.168.1.3:5000/api/workout-history';
   Future<Map<String, String>> _requestHeaders({
     bool includeJsonContentType = false,
   }) async {
@@ -177,6 +180,50 @@ class WorkoutApiService {
       if (data['success'] != true) {
         throw Exception('Unable to delete workout.');
       }
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  Future<void> createWorkoutSession(WorkoutSessionRecord session) async {
+    final response = await sendRequest(
+      http.post(
+        Uri.parse(historyUrl),
+        headers: await _requestHeaders(includeJsonContentType: true),
+        body: jsonEncode(session.toJson()),
+      ),
+    );
+
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+
+      if (data['success'] != true) {
+        throw Exception('Unable to save workout session.');
+      }
+    } else {
+      throw Exception(getErrorMessage(response));
+    }
+  }
+
+  Future<List<WorkoutSessionRecord>> getWorkoutSessions() async {
+    final response = await sendRequest(
+      http.get(Uri.parse(historyUrl), headers: await _requestHeaders()),
+    );
+
+    if (response.statusCode == 200) {
+      final data = decodeResponse(response.body);
+
+      if (data['success'] != true || data['data'] is! List) {
+        throw Exception('Invalid workout history response.');
+      }
+
+      return (data['data'] as List)
+          .map(
+            (item) => WorkoutSessionRecord.fromJson(
+              Map<String, dynamic>.from(item as Map),
+            ),
+          )
+          .toList();
     } else {
       throw Exception(getErrorMessage(response));
     }

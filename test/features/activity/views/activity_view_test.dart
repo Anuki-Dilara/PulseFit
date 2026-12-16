@@ -40,6 +40,7 @@ void main() {
     testWidgets('displays completed workout history', (tester) async {
       final sessions = [
         WorkoutSessionRecord(
+          sessionUid: 'session_test_001',
           workoutId: 'workout_001',
           workoutName: 'Beginner Full Body',
           category: WorkoutCategory.fullBody,
@@ -50,6 +51,7 @@ void main() {
           totalExerciseCount: 4,
         ),
         WorkoutSessionRecord(
+          sessionUid: 'activity_test_002',
           workoutId: 'workout_002',
           workoutName: 'Cardio Starter',
           category: WorkoutCategory.cardio,

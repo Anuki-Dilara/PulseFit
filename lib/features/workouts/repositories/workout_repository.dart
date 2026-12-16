@@ -318,10 +318,10 @@ class WorkoutRepository {
   }
 
   // Delete custom workout
-Future<void> deleteCustomWorkout(String id) async {
-  await _localDatabase.markWorkoutForDeletion(id);
-  _syncErrorMessage = null;
-}
+  Future<void> deleteCustomWorkout(String id) async {
+    await _localDatabase.markWorkoutForDeletion(id);
+    _syncErrorMessage = null;
+  }
 
   //find custom workout, using SQLite when offline
   Future<Workout> getCustomWorkoutById(String id) async {

@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./config/database');
 const workoutRoutes = require('./routes/workoutRoutes');
 const authRoutes = require('./routes/authRoutes');
+const workoutHistoryRoutes = require('./routes/workoutHistoryRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 app.use(cors());
@@ -16,6 +17,7 @@ app.get('/api/health', (req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/workouts', workoutRoutes);
+app.use('/api/workout-history', workoutHistoryRoutes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,

@@ -6,6 +6,7 @@ void main() {
   group('WorkoutSessionRecord', () {
     final completedDate = DateTime(2026, 12, 12, 10, 30);
     final session = WorkoutSessionRecord(
+      sessionUid: 'session_test_001',
       workoutId: 'workout_001',
       workoutName: 'Beginner Full Body',
       category: WorkoutCategory.fullBody,
@@ -17,6 +18,7 @@ void main() {
     );
     test('converts session record into a database map', () {
       final map = session.toMap();
+      expect(map['session_uid'], 'session_test_001');
       expect(map['workout_id'], 'workout_001');
       expect(map['workout_name'], 'Beginner Full Body');
       expect(map['category'], 'fullBody');
@@ -43,6 +45,7 @@ void main() {
     test('formats workout duration correctly', () {
       expect(session.durationLabel, '2 min 5 sec');
       final oneMinuteSession = WorkoutSessionRecord(
+        sessionUid: 'session_test_002',
         workoutId: 'workout_002',
         workoutName: 'Cardio Starter',
         category: WorkoutCategory.cardio,
@@ -56,6 +59,7 @@ void main() {
     });
     test('formats durations shorter than one minute', () {
       final shortSession = WorkoutSessionRecord(
+        sessionUid: 'session_test_003',
         workoutId: 'workout_003',
         workoutName: 'Morning Flexibility',
         category: WorkoutCategory.flexibility,
