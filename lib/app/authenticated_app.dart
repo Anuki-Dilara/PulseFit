@@ -56,23 +56,19 @@ class AuthenticatedApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ActivityViewModel>(
           create: (context) => ActivityViewModel(
-            ActivityRepository(
-              localDatabase: context.read<WorkoutLocalDatabase>(),
-            ),
+            ActivityRepository(database: context.read<WorkoutLocalDatabase>()),
           ),
         ),
 
         ChangeNotifierProvider<GoalsViewModel>(
           create: (context) => GoalsViewModel(
-            GoalRepository(localDatabase: context.read<WorkoutLocalDatabase>()),
+            GoalRepository(database: context.read<WorkoutLocalDatabase>()),
           ),
         ),
 
         ChangeNotifierProvider<ProgressViewModel>(
           create: (context) => ProgressViewModel(
-            ProgressRepository(
-              localDatabase: context.read<WorkoutLocalDatabase>(),
-            ),
+            ProgressRepository(database: context.read<WorkoutLocalDatabase>()),
           ),
         ),
       ],

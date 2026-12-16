@@ -8,7 +8,7 @@ import 'package:pulsefit/features/workouts/viewModel/workout_view_model.dart';
 
 WorkoutRepository createTestWorkoutRepository() {
   return WorkoutRepository(
-    localDatabase: WorkoutLocalDatabase.forTesting(
+    database: WorkoutLocalDatabase.forTesting(
       databasePath: 'workout_view_model_test.db',
     ),
   );
@@ -17,7 +17,7 @@ WorkoutRepository createTestWorkoutRepository() {
 class _DelayedWorkoutRepository extends WorkoutRepository {
   _DelayedWorkoutRepository(this.completer)
     : super(
-        localDatabase: WorkoutLocalDatabase.forTesting(
+        database: WorkoutLocalDatabase.forTesting(
           databasePath: 'delayed_workout_view_model_test.db',
         ),
       );
@@ -31,7 +31,7 @@ class _DelayedWorkoutRepository extends WorkoutRepository {
 class _FailingWorkoutRepository extends WorkoutRepository {
   _FailingWorkoutRepository()
     : super(
-        localDatabase: WorkoutLocalDatabase.forTesting(
+        database: WorkoutLocalDatabase.forTesting(
           databasePath: 'failing_workout_view_model_test.db',
         ),
       );

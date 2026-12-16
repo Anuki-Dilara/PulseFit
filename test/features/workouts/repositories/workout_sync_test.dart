@@ -118,7 +118,7 @@ void main() {
 
     repository = WorkoutRepository(
       apiService: apiService,
-      localDatabase: localDatabase,
+      database: localDatabase,
     );
   });
 

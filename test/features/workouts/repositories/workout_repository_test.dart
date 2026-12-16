@@ -5,7 +5,7 @@ import 'package:pulsefit/features/workouts/services/workout_local_database.dart'
 
 void main() {
   final workoutRepository = WorkoutRepository(
-    localDatabase: WorkoutLocalDatabase.forTesting(
+    database: WorkoutLocalDatabase.forTesting(
       databasePath: 'workout_repository_test.db',
     ),
   );

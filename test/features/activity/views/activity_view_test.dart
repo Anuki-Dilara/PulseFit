@@ -7,9 +7,15 @@ import 'package:pulsefit/features/activity/viewModel/activity_view_model.dart';
 import 'package:pulsefit/features/activity/views/activity_view.dart';
 import 'package:pulsefit/features/workouts/models/workout.dart';
 import 'package:pulsefit/features/workouts/models/workout_session_record.dart';
+import 'package:pulsefit/features/workouts/services/workout_local_database.dart';
 
 class FakeActivityRepository extends ActivityRepository {
-  FakeActivityRepository(this.testSessions) : super();
+  FakeActivityRepository(this.testSessions)
+    : super(
+        database: WorkoutLocalDatabase.forTesting(
+          databasePath: 'activity_view_test.db',
+        ),
+      );
   final List<WorkoutSessionRecord> testSessions;
   @override
   Future<List<WorkoutSessionRecord>> getWorkoutHistory() async {
