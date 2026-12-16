@@ -9,7 +9,7 @@ import '../models/workout.dart';
 class WorkoutApiService {
   WorkoutApiService({this.tokenProvider});
   final Future<String?> Function()? tokenProvider;
-static const String baseUrl = 'http://192.168.1.3:5000/api/workouts';
+  static const String baseUrl = 'http://192.168.1.3:5000/api/workouts';
   Future<Map<String, String>> _requestHeaders({
     bool includeJsonContentType = false,
   }) async {

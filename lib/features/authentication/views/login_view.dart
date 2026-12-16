@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,10 +5,7 @@ import '../../../app/theme/colors.dart';
 import '../viewModel/auth_view_model.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({
-    super.key,
-    required this.onRegister,
-  });
+  const LoginView({super.key, required this.onRegister});
   final VoidCallback onRegister;
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -43,6 +39,7 @@ class _LoginViewState extends State<LoginView> {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final authViewModel = context.watch<AuthViewModel>();
@@ -112,8 +109,7 @@ class _LoginViewState extends State<LoginView> {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please enter your email address.';
                     }
-                    final emailPattern =
-                        RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+                    final emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
                     if (!emailPattern.hasMatch(value.trim())) {
                       return 'Please enter a valid email address.';
@@ -259,28 +255,18 @@ class _LoginViewState extends State<LoginView> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: PulseFitColors.textSecondary,
-      ),
+      prefixIcon: Icon(icon, color: PulseFitColors.textSecondary),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: PulseFitColors.border,
-        ),
+        borderSide: const BorderSide(color: PulseFitColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: PulseFitColors.border,
-        ),
+        borderSide: const BorderSide(color: PulseFitColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

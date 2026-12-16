@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -13,13 +12,9 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        Provider<AuthRepository>(
-          create: (_) => AuthRepository(),
-        ),
+        Provider<AuthRepository>(create: (_) => AuthRepository()),
         ChangeNotifierProvider<AuthViewModel>(
-          create: (context) => AuthViewModel(
-            context.read<AuthRepository>(),
-          ),
+          create: (context) => AuthViewModel(context.read<AuthRepository>()),
         ),
       ],
       child: const PulseFitApp(),
@@ -42,8 +37,7 @@ class PulseFitApp extends StatelessWidget {
       builder: (context, child) {
         final authViewModel = context.watch<AuthViewModel>();
 
-        if (authViewModel.isAuthenticated &&
-            authViewModel.user != null) {
+        if (authViewModel.isAuthenticated && authViewModel.user != null) {
           return AuthenticatedApp(
             userId: authViewModel.user!.id,
             child: child ?? const SizedBox.shrink(),

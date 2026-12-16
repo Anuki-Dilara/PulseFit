@@ -1,10 +1,5 @@
-
 class AuthUser {
-  const AuthUser({
-    required this.id,
-    required this.name,
-    required this.email,
-  });
+  const AuthUser({required this.id, required this.name, required this.email});
 
   final String id;
   final String name;
@@ -20,10 +15,7 @@ class AuthUser {
 }
 
 class AuthResult {
-  const AuthResult({
-    required this.token,
-    required this.user,
-  });
+  const AuthResult({required this.token, required this.user});
 
   final String token;
   final AuthUser user;

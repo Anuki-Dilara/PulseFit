@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -6,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../models/auth_user.dart';
+
 class AuthApiException implements Exception {
   const AuthApiException(this.statusCode, this.message);
   final int statusCode;
@@ -13,28 +13,21 @@ class AuthApiException implements Exception {
   @override
   String toString() => message;
 }
-class AuthApiService {
-static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
 
-  Future<http.Response> sendRequest(
-    Future<http.Response> request,
-  ) async {
+class AuthApiService {
+  static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
+
+  Future<http.Response> sendRequest(Future<http.Response> request) async {
     try {
-      return await request.timeout(
-        const Duration(seconds: 15),
-      );
+      return await request.timeout(const Duration(seconds: 15));
     } on SocketException {
       throw Exception(
         'Cannot connect to the server. Check your internet connection.',
       );
     } on TimeoutException {
-      throw Exception(
-        'The server request timed out. Please try again.',
-      );
+      throw Exception('The server request timed out. Please try again.');
     } on http.ClientException {
-      throw Exception(
-        'Unable to communicate with the server.',
-      );
+      throw Exception('Unable to communicate with the server.');
     }
   }
 
@@ -55,12 +48,11 @@ static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
       if (data['message'] is String) {
         return data['message'] as String;
       }
-    } catch (_) {
-      
-    }
+    } catch (_) {}
 
     return 'Request failed. Please try again.';
   }
+
   Future<AuthResult> register({
     required String name,
     required String email,
@@ -70,16 +62,13 @@ static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
       http.post(
         Uri.parse('$baseUrl/register'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'name': name,
-          'email': email,
-          'password': password,
-        }),
+        body: jsonEncode({'name': name, 'email': email, 'password': password}),
       ),
     );
 
     return _parseAuthResponse(response, expectedStatus: 201);
   }
+
   Future<AuthResult> login({
     required String email,
     required String password,
@@ -88,24 +77,19 @@ static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
       http.post(
         Uri.parse('$baseUrl/login'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
+        body: jsonEncode({'email': email, 'password': password}),
       ),
     );
 
     return _parseAuthResponse(response, expectedStatus: 200);
   }
+
   AuthResult _parseAuthResponse(
     http.Response response, {
     required int expectedStatus,
   }) {
     if (response.statusCode != expectedStatus) {
-      throw AuthApiException(
-        response.statusCode,
-        getErrorMessage(response),
-      );
+      throw AuthApiException(response.statusCode, getErrorMessage(response));
     }
     final data = decodeResponse(response.body);
     if (data['success'] != true ||
@@ -117,27 +101,21 @@ static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
 
     return AuthResult(
       token: data['token'] as String,
-      user: AuthUser.fromJson(
-        Map<String, dynamic>.from(data['user'] as Map),
-      ),
+      user: AuthUser.fromJson(Map<String, dynamic>.from(data['user'] as Map)),
     );
   }
+
   Future<AuthUser> getCurrentUser(String token) async {
     final response = await sendRequest(
       http.get(
         Uri.parse('$baseUrl/me'),
-        headers: {
-          'Authorization': 'Bearer $token',
-        },
+        headers: {'Authorization': 'Bearer $token'},
       ),
     );
 
-   if (response.statusCode != 200) {
-        throw AuthApiException(
-          response.statusCode,
-          getErrorMessage(response),
-        );
-      }
+    if (response.statusCode != 200) {
+      throw AuthApiException(response.statusCode, getErrorMessage(response));
+    }
 
     final data = decodeResponse(response.body);
 
@@ -145,8 +123,6 @@ static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
       throw Exception('Invalid user information received.');
     }
 
-    return AuthUser.fromJson(
-      Map<String, dynamic>.from(data['user'] as Map),
-    );
+    return AuthUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
   }
 }

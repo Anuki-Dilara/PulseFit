@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,10 +5,7 @@ import '../../../app/theme/colors.dart';
 import '../viewModel/auth_view_model.dart';
 
 class RegistrationView extends StatefulWidget {
-  const RegistrationView({
-    super.key,
-    required this.onLogin,
-  });
+  const RegistrationView({super.key, required this.onLogin});
 
   final VoidCallback onLogin;
 
@@ -34,6 +30,7 @@ class _RegistrationViewState extends State<RegistrationView> {
     _confirmPasswordController.dispose();
     super.dispose();
   }
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -48,6 +45,7 @@ class _RegistrationViewState extends State<RegistrationView> {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final authViewModel = context.watch<AuthViewModel>();
@@ -99,8 +97,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                       return 'Please enter your name.';
                     }
 
-                    if (value.trim().length < 2 ||
-                        value.trim().length > 60) {
+                    if (value.trim().length < 2 || value.trim().length > 60) {
                       return 'Name must be between 2 and 60 characters.';
                     }
 
@@ -124,8 +121,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                       return 'Please enter your email address.';
                     }
 
-                    final emailPattern =
-                        RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+                    final emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
                     if (!emailPattern.hasMatch(value.trim())) {
                       return 'Please enter a valid email address.';
@@ -185,8 +181,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
-                          _obscureConfirmPassword =
-                              !_obscureConfirmPassword;
+                          _obscureConfirmPassword = !_obscureConfirmPassword;
                         });
                       },
                       icon: Icon(
@@ -262,9 +257,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                 const SizedBox(height: 18),
                 Center(
                   child: TextButton(
-                    onPressed: authViewModel.isLoading
-                        ? null
-                        : widget.onLogin,
+                    onPressed: authViewModel.isLoading ? null : widget.onLogin,
                     child: const Text.rich(
                       TextSpan(
                         text: 'Already have an account? ',
@@ -292,6 +285,7 @@ class _RegistrationViewState extends State<RegistrationView> {
       ),
     );
   }
+
   Widget _buildLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -305,6 +299,7 @@ class _RegistrationViewState extends State<RegistrationView> {
       ),
     );
   }
+
   InputDecoration _inputDecoration({
     required String hint,
     required IconData icon,
@@ -312,28 +307,18 @@ class _RegistrationViewState extends State<RegistrationView> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: PulseFitColors.textSecondary,
-      ),
+      prefixIcon: Icon(icon, color: PulseFitColors.textSecondary),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: PulseFitColors.border,
-        ),
+        borderSide: const BorderSide(color: PulseFitColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: PulseFitColors.border,
-        ),
+        borderSide: const BorderSide(color: PulseFitColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

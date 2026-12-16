@@ -1,6 +1,7 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import 'colors.dart';
+
 class PulseFitTheme {
   PulseFitTheme._();
 

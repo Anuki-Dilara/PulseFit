@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models/auth_user.dart';
@@ -35,6 +34,7 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<bool> register({
     required String name,
     required String email,
@@ -61,19 +61,13 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> login({required String email, required String password}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _session = await _repository.login(
-        email: email,
-        password: password,
-      );
+      _session = await _repository.login(email: email, password: password);
 
       return true;
     } catch (error) {
@@ -101,9 +95,9 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void clearError() {
     _errorMessage = null;
     notifyListeners();
   }
 }
-

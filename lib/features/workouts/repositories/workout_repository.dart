@@ -18,10 +18,10 @@ class WorkoutSyncInfo {
 
 class WorkoutRepository {
   WorkoutRepository({
+    required WorkoutLocalDatabase database,
     WorkoutApiService? apiService,
-    WorkoutLocalDatabase? localDatabase,
   }) : _apiService = apiService ?? WorkoutApiService(),
-       _localDatabase = localDatabase ?? WorkoutLocalDatabase.instance;
+       _localDatabase = database;
   final WorkoutApiService _apiService;
   final WorkoutLocalDatabase _localDatabase;
   bool _isOnline = false;

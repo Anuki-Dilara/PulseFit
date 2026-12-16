@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/colors.dart';
@@ -19,10 +18,7 @@ class GetStartedView extends StatelessWidget {
       backgroundColor: PulseFitColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -143,10 +139,7 @@ class GetStartedView extends StatelessWidget {
                   ),
                   child: const Text(
                     'Get Started',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -185,6 +178,7 @@ class GetStartedView extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildDecorationIcon(IconData icon, Color color) {
     return Container(
       width: 48,
@@ -193,11 +187,7 @@ class GetStartedView extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 26,
-      ),
+      child: Icon(icon, color: color, size: 26),
     );
   }
 }

@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pulsefit/features/workouts/models/workout.dart';
 import 'package:pulsefit/features/workouts/repositories/workout_repository.dart';
+import 'package:pulsefit/features/workouts/services/workout_local_database.dart';
 
 void main() {
-  final workoutRepository = WorkoutRepository();
+  final workoutRepository = WorkoutRepository(
+    localDatabase: WorkoutLocalDatabase.forTesting(
+      databasePath: 'workout_repository_test.db',
+    ),
+  );
   group('WorkoutRepository', () {
     test('returns all available workouts', () async {
       final workouts = await workoutRepository.getWorkouts();

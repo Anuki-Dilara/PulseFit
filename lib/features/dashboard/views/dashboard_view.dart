@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../activity/viewModel/activity_view_model.dart';
 import '../../authentication/viewModel/auth_view_model.dart';
+
 class DashboardView extends StatelessWidget {
   final VoidCallback? onWorkoutsTap;
   final VoidCallback? onGoalsTap;
@@ -27,7 +28,7 @@ class DashboardView extends StatelessWidget {
         const SizedBox(height: 22),
         _buildWelcomeCard(),
         const SizedBox(height: 28),
-       _buildSectionTitle('Today\'s Activity'),
+        _buildSectionTitle('Today\'s Activity'),
         const SizedBox(height: 12),
         _buildTodayActivity(),
         const SizedBox(height: 16),
@@ -40,6 +41,7 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
@@ -57,7 +59,7 @@ class DashboardView extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-                const Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -93,42 +95,39 @@ class DashboardView extends StatelessWidget {
       ],
     );
   }
-Future<void> _confirmLogout(BuildContext context) async {
-  final shouldLogout = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Log Out?'),
-      content: const Text(
-        'Are you sure you want to log out of PulseFit?',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: PulseFitColors.secondary,
-          ),
-          child: const Text('Log Out'),
-        ),
-      ],
-    ),
-  );
-  if (shouldLogout != true || !context.mounted) return;
-  try {
-    await context.read<AuthViewModel>().logout();
-  } catch (error) {
-    if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Unable to log out: $error'),
+  Future<void> _confirmLogout(BuildContext context) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Log Out?'),
+        content: const Text('Are you sure you want to log out of PulseFit?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: PulseFitColors.secondary,
+            ),
+            child: const Text('Log Out'),
+          ),
+        ],
       ),
     );
+    if (shouldLogout != true || !context.mounted) return;
+    try {
+      await context.read<AuthViewModel>().logout();
+    } catch (error) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Unable to log out: $error')));
+    }
   }
-}
+
   Widget _buildGreeting(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -374,28 +373,29 @@ Future<void> _confirmLogout(BuildContext context) async {
   }
 
   Widget _buildFeatureCards() {
-  return Row(
-    children: [
-      Expanded(
-        child: _buildFeatureCard(
-          icon: Icons.fitness_center,
-          title: 'Workouts',
-          description: 'Explore exercise routines',
-          onTap: onWorkoutsTap,
+    return Row(
+      children: [
+        Expanded(
+          child: _buildFeatureCard(
+            icon: Icons.fitness_center,
+            title: 'Workouts',
+            description: 'Explore exercise routines',
+            onTap: onWorkoutsTap,
+          ),
         ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: _buildFeatureCard(
-          icon: Icons.flag_outlined,
-          title: 'Fitness Goals',
-          description: 'Set personal targets',
-          onTap: onGoalsTap,
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildFeatureCard(
+            icon: Icons.flag_outlined,
+            title: 'Fitness Goals',
+            description: 'Set personal targets',
+            onTap: onGoalsTap,
+          ),
         ),
-      ),
-    ],
-  );
-}
+      ],
+    );
+  }
+
   Widget _buildFeatureCard({
     required IconData icon,
     required String title,

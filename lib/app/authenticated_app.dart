@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../features/authentication/viewModel/auth_view_model.dart';
 import '../features/workouts/services/workout_api_service.dart';
 import '../features/workouts/services/workout_local_database.dart';
@@ -37,7 +39,7 @@ class AuthenticatedApp extends StatelessWidget {
           create: (context) {
             final authViewModel = context.read<AuthViewModel>();
             return WorkoutRepository(
-              localDatabase: context.read<WorkoutLocalDatabase>(),
+              database: context.read<WorkoutLocalDatabase>(),
               apiService: WorkoutApiService(
                 tokenProvider: () async => authViewModel.token,
               ),

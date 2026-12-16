@@ -1,4 +1,3 @@
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../models/auth_user.dart';
@@ -30,38 +29,26 @@ class AuthRepository {
     await _saveSession(result);
     return result;
   }
+
   Future<AuthResult> login({
     required String email,
     required String password,
   }) async {
-    final result = await _apiService.login(
-      email: email,
-      password: password,
-    );
+    final result = await _apiService.login(email: email, password: password);
     await _saveSession(result);
     return result;
   }
+
   Future<void> _saveSession(AuthResult result) async {
-    await _secureStorage.write(
-      key: _tokenKey,
-      value: result.token,
-    );
+    await _secureStorage.write(key: _tokenKey, value: result.token);
 
-    await _secureStorage.write(
-      key: _userIdKey,
-      value: result.user.id,
-    );
+    await _secureStorage.write(key: _userIdKey, value: result.user.id);
 
-    await _secureStorage.write(
-      key: _userNameKey,
-      value: result.user.name,
-    );
+    await _secureStorage.write(key: _userNameKey, value: result.user.name);
 
-    await _secureStorage.write(
-      key: _userEmailKey,
-      value: result.user.email,
-    );
+    await _secureStorage.write(key: _userEmailKey, value: result.user.email);
   }
+
   Future<AuthResult?> restoreSession() async {
     final token = await _secureStorage.read(key: _tokenKey);
 
@@ -76,24 +63,14 @@ class AuthRepository {
       return null;
     }
 
-    final cachedUser = AuthUser(
-      id: userId,
-      name: userName,
-      email: userEmail,
-    );
+    final cachedUser = AuthUser(id: userId, name: userName, email: userEmail);
 
-    final cachedSession = AuthResult(
-      token: token,
-      user: cachedUser,
-    );
+    final cachedSession = AuthResult(token: token, user: cachedUser);
 
     try {
       final currentUser = await _apiService.getCurrentUser(token);
 
-      final updatedSession = AuthResult(
-        token: token,
-        user: currentUser,
-      );
+      final updatedSession = AuthResult(token: token, user: currentUser);
 
       await _saveSession(updatedSession);
 
@@ -124,6 +101,7 @@ class AuthRepository {
     await _secureStorage.delete(key: _userNameKey);
     await _secureStorage.delete(key: _userEmailKey);
   }
+
   bool _isConnectionError(Object error) {
     final message = error.toString().toLowerCase();
 
