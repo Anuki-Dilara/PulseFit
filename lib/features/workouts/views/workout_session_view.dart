@@ -6,11 +6,10 @@ import '../../../app/theme/colors.dart';
 import '../models/workout.dart';
 import '../models/workout_exercise.dart';
 import '../models/workout_session_record.dart';
-import '../services/workout_local_database.dart';
+import '../repositories/workout_history_repository.dart';
+import '../viewModel/workout_history_sync_view_model.dart';
 
 import 'package:provider/provider.dart';
-
-import '../../activity/viewModel/activity_view_model.dart';
 
 class WorkoutSessionView extends StatefulWidget {
   final Workout workout;
@@ -73,9 +72,12 @@ class _WorkoutSessionViewState extends State<WorkoutSessionView> {
         completedExerciseCount: widget.workout.exercises.length,
         totalExerciseCount: widget.workout.exercises.length,
       );
-      await context.read<WorkoutLocalDatabase>().saveWorkoutSession(session);
+      await context.read<WorkoutHistoryRepository>().saveCompletedSession(
+        session,
+      );
       if (!mounted) return;
-      await context.read<ActivityViewModel>().refreshHistory();
+      await context.read<WorkoutHistorySyncViewModel>().refreshAfterLocalSave();
+      if (!mounted) return;
       if (!mounted) return;
       setState(() {
         _hasSavedSession = true;

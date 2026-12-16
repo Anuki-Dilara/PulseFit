@@ -7,8 +7,10 @@ import '../features/authentication/viewModel/auth_view_model.dart';
 import '../features/workouts/services/workout_api_service.dart';
 import '../features/workouts/services/workout_local_database.dart';
 import '../features/workouts/repositories/workout_repository.dart';
+import '../features/workouts/repositories/workout_history_repository.dart';
 import '../features/workouts/viewModel/workout_view_model.dart';
 import '../features/workouts/viewModel/myworkouts_view_model.dart';
+import '../features/workouts/viewModel/workout_history_sync_view_model.dart';
 import '../features/activity/repositories/activity_repository.dart';
 import '../features/activity/viewModel/activity_view_model.dart';
 import '../features/goals/repositories/goal_repository.dart';
@@ -22,7 +24,6 @@ class AuthenticatedApp extends StatelessWidget {
     required this.userId,
     required this.child,
   });
-
   final String userId;
   final Widget child;
   @override
@@ -35,14 +36,28 @@ class AuthenticatedApp extends StatelessWidget {
             unawaited(database.close());
           },
         ),
-        Provider<WorkoutRepository>(
+        Provider<WorkoutApiService>(
           create: (context) {
             final authViewModel = context.read<AuthViewModel>();
+
+            return WorkoutApiService(
+              tokenProvider: () async => authViewModel.token,
+            );
+          },
+        ),
+        Provider<WorkoutRepository>(
+          create: (context) {
             return WorkoutRepository(
               database: context.read<WorkoutLocalDatabase>(),
-              apiService: WorkoutApiService(
-                tokenProvider: () async => authViewModel.token,
-              ),
+              apiService: context.read<WorkoutApiService>(),
+            );
+          },
+        ),
+        Provider<WorkoutHistoryRepository>(
+          create: (context) {
+            return WorkoutHistoryRepository(
+              database: context.read<WorkoutLocalDatabase>(),
+              apiService: context.read<WorkoutApiService>(),
             );
           },
         ),
@@ -56,19 +71,36 @@ class AuthenticatedApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ActivityViewModel>(
           create: (context) => ActivityViewModel(
-            ActivityRepository(database: context.read<WorkoutLocalDatabase>()),
+            ActivityRepository(
+              database: context.read<WorkoutLocalDatabase>(),
+              historyRepository: context.read<WorkoutHistoryRepository>(),
+            ),
           ),
         ),
-
         ChangeNotifierProvider<GoalsViewModel>(
           create: (context) => GoalsViewModel(
-            GoalRepository(database: context.read<WorkoutLocalDatabase>()),
+            GoalRepository(
+              database: context.read<WorkoutLocalDatabase>(),
+              historyRepository: context.read<WorkoutHistoryRepository>(),
+            ),
           ),
         ),
-
         ChangeNotifierProvider<ProgressViewModel>(
           create: (context) => ProgressViewModel(
-            ProgressRepository(database: context.read<WorkoutLocalDatabase>()),
+            ProgressRepository(
+              database: context.read<WorkoutLocalDatabase>(),
+              historyRepository: context.read<WorkoutHistoryRepository>(),
+            ),
+          ),
+        ),
+        ChangeNotifierProvider<WorkoutHistorySyncViewModel>(
+          lazy: false,
+          create: (context) => WorkoutHistorySyncViewModel(
+            repository: context.read<WorkoutHistoryRepository>(),
+            apiService: context.read<WorkoutApiService>(),
+            activityViewModel: context.read<ActivityViewModel>(),
+            goalsViewModel: context.read<GoalsViewModel>(),
+            progressViewModel: context.read<ProgressViewModel>(),
           ),
         ),
       ],

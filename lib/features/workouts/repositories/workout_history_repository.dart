@@ -56,9 +56,7 @@ class WorkoutHistoryRepository {
     }
   }
 
-  Future<List<WorkoutSessionRecord>> getWorkoutHistory() async {
-    await synchronizeWorkoutHistory();
-
+  Future<List<WorkoutSessionRecord>> getWorkoutHistory() {
     return _localDatabase.getWorkoutHistory();
   }
 

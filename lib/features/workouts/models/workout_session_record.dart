@@ -77,7 +77,7 @@ class WorkoutSessionRecord {
       'workoutName': workoutName,
       'category': category.name,
       'difficulty': difficulty.name,
-      'completedAt': completedAt.toIso8601String(),
+      'completedAt': completedAt.toUtc().toIso8601String(),
       'durationSeconds': durationSeconds,
       'completedExerciseCount': completedExerciseCount,
       'totalExerciseCount': totalExerciseCount,
