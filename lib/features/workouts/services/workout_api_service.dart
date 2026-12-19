@@ -132,8 +132,6 @@ class WorkoutApiService {
         body: jsonEncode({...workout.toJson(), 'clientId': workout.id}),
       ),
     );
-    //server returns 201 for a new workout
-    // and 200 when the workout was already uploaded
     if (response.statusCode == 201 || response.statusCode == 200) {
       final data = decodeResponse(response.body);
 
@@ -193,10 +191,8 @@ class WorkoutApiService {
         body: jsonEncode(session.toJson()),
       ),
     );
-
     if (response.statusCode == 201 || response.statusCode == 200) {
       final data = decodeResponse(response.body);
-
       if (data['success'] != true) {
         throw Exception('Unable to save workout session.');
       }

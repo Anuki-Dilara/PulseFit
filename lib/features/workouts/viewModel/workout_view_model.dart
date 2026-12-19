@@ -35,27 +35,22 @@ class WorkoutViewModel extends ChangeNotifier {
 
   void setSearchQuery(String value) {
     if (_searchQuery == value) return;
-
     _searchQuery = value;
     notifyListeners();
   }
-
   void selectCategory(WorkoutCategory? category) {
     _selectedCategory = category;
     notifyListeners();
   }
-
   void selectDifficulty(WorkoutDifficulty? difficulty) {
     _selectedDifficulty = difficulty;
     notifyListeners();
   }
-
   void clearFilters() {
     _selectedCategory = null;
     _selectedDifficulty = null;
     notifyListeners();
   }
-
   List<Workout> get filteredWorkouts {
     final query = _searchQuery.trim().toLowerCase();
     return _workouts
@@ -73,8 +68,7 @@ class WorkoutViewModel extends ChangeNotifier {
               workout.difficulty == _selectedDifficulty;
           return matchesSearch && matchesCategory && matchesDifficulty;
         })
-        .toList(growable: false);
+       .toList(growable: false);
   }
-
   int get workoutCount => filteredWorkouts.length;
 }

@@ -72,8 +72,6 @@ class ActivityViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-  // Refresh workout history
   Future<void> refreshHistory() async {
     await loadHistory();
   }

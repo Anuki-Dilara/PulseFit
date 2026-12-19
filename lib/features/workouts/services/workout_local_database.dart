@@ -299,13 +299,11 @@ class WorkoutLocalDatabase {
       whereArgs: ['pending'],
       orderBy: 'completed_at ASC',
     );
-
     return records.map(WorkoutSessionRecord.fromMap).toList();
   }
 
   Future<void> markWorkoutSessionAsSynced(String sessionUid) async {
     final db = await database;
-
     await db.update(
       _historyTableName,
       {'sync_status': 'synced'},
@@ -318,13 +316,11 @@ class WorkoutLocalDatabase {
     List<WorkoutSessionRecord> sessions,
   ) async {
     final db = await database;
-
     await db.transaction((transaction) async {
       for (final session in sessions) {
         final sessionData = session.toMap()
           ..remove('id')
           ..['sync_status'] = 'synced';
-
         await transaction.insert(
           _historyTableName,
           sessionData,
