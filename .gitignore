@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+# Node.js backend
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
