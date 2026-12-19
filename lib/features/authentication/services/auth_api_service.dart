@@ -15,8 +15,8 @@ class AuthApiException implements Exception {
 }
 
 class AuthApiService {
-  static const String baseUrl = 'http://192.168.1.3:5000/api/auth';
-
+ static const String baseUrl =
+    'https://pulsefit-production-c04596c4.up.railway.app/api/auth';
   Future<http.Response> sendRequest(Future<http.Response> request) async {
     try {
       return await request.timeout(const Duration(seconds: 15));

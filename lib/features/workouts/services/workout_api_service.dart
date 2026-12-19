@@ -10,9 +10,11 @@ import '../models/workout_session_record.dart';
 class WorkoutApiService {
   WorkoutApiService({this.tokenProvider});
   final Future<String?> Function()? tokenProvider;
-  static const String baseUrl = 'http://192.168.1.3:5000/api/workouts';
-  static const String historyUrl =
-      'http://192.168.1.3:5000/api/workout-history';
+ static const String baseUrl =
+    'https://pulsefit-production-c04596c4.up.railway.app/api/workouts';
+
+static const String historyUrl =
+    'https://pulsefit-production-c04596c4.up.railway.app/api/workout-history';
   Future<Map<String, String>> _requestHeaders({
     bool includeJsonContentType = false,
   }) async {
